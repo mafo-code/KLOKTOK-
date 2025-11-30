@@ -1,0 +1,4849 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KLOKTOK - Social Media App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- إضافة Video.js -->
+    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            direction: rtl;
+        }
+        
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* شريط علوي */
+        .top-bar {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            font-weight: bold;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .top-icons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .top-icons i {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        /* شريط سفلي */
+        .bottom-bar {
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            border-top: 1px solid #eee;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.3s;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .nav-item.active {
+            color: #e53935;
+        }
+        
+        .nav-item i {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+        
+        .nav-text {
+            font-size: 12px;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: -25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        
+        .add-btn i {
+            font-size: 24px;
+        }
+        
+        /* محتوى الصفحات */
+        .page {
+            padding: 15px;
+            padding-bottom: 80px;
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* صفحة تسجيل الدخول */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            padding: 20px;
+        }
+        
+        .auth-form {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .auth-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #e53935;
+            outline: none;
+        }
+        
+        .auth-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: opacity 0.3s;
+        }
+        
+        .auth-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .auth-link {
+            color: #e53935;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        /* رفع صورة الملف الشخصي */
+        .avatar-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border: 3px solid #e53935;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .avatar-preview i {
+            font-size: 40px;
+            color: #999;
+        }
+        
+        .avatar-upload-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .avatar-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        /* الصفحة الرئيسية */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #888;
+        }
+        
+        /* شريط التقدم للنشر */
+        .upload-progress-container {
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .upload-progress-bar {
+            height: 6px;
+            background-color: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .upload-progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .upload-progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* صفحة النشر */
+        .create-post {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .create-post textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            resize: none;
+            height: 120px;
+            font-family: inherit;
+        }
+        
+        .create-options {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+        }
+        
+        .create-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #666;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .create-option:hover {
+            background-color: #f9f9f9;
+            transform: translateY(-2px);
+        }
+        
+        .create-option i {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .post-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        /* معاينة الوسائط */
+        .media-preview {
+            margin: 15px 0;
+            display: none;
+        }
+        
+        .media-preview img, .media-preview video {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        /* صفحة الحساب */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            margin-left: 20px;
+            border: 3px solid white;
+            overflow: hidden;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-info h2 {
+            margin-bottom: 5px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            justify-content: space-around;
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        /* زر الإعدادات في الأعلى */
+        .profile-settings {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+        
+        .settings-btn-top {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+        
+        /* منشورات الحساب (مربعات صغيرة مثل إنستغرام) */
+        .profile-posts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            margin-top: 20px;
+        }
+        
+        .profile-post {
+            aspect-ratio: 1;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .profile-post img, .profile-post video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-post-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .profile-post:hover .profile-post-overlay {
+            opacity: 1;
+        }
+        
+        .profile-post-stats {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .profile-post-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* صفحة الإعدادات */
+        .settings-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .settings-header {
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+            font-weight: bold;
+        }
+        
+        .menu-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item i {
+            margin-left: 10px;
+            color: #e53935;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* صفحة الإشعارات */
+        .notification {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+        }
+        
+        .notification-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-time {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        /* صفحة البحث - محسنة */
+        .search-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .search-bar {
+            display: flex;
+            margin-bottom: 15px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            overflow: hidden;
+            padding: 5px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 16px;
+        }
+        
+        .search-btn {
+            background: transparent;
+            color: #666;
+            border: none;
+            padding: 0 15px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .search-categories {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        
+        .search-category {
+            background-color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1px solid #eee;
+            transition: all 0.3s;
+        }
+        
+        .search-category.active {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border-color: #e53935;
+        }
+        
+        .search-results {
+            margin-top: 15px;
+        }
+        
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .search-result-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .search-result-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            margin-left: 15px;
+            overflow: hidden;
+        }
+        
+        .search-result-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .search-result-info {
+            flex: 1;
+        }
+        
+        .search-result-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .search-result-details {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .subscribe-btn, .unsubscribe-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .unsubscribe-btn {
+            background: #888;
+        }
+        
+        .subscribe-btn:hover, .unsubscribe-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        /* منشورات الصفحة الرئيسية */
+        .post {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+        }
+        
+        .post-user-info {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            margin-left: 10px;
+            overflow: hidden;
+        }
+        
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .post-user {
+            font-weight: bold;
+        }
+        
+        .post-time {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .post-content {
+            padding: 0 15px 15px;
+        }
+        
+        .post-media {
+            margin: 10px 0;
+            position: relative;
+        }
+        
+        .post-media img, .post-media video {
+            max-width: 100%;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .post-views {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* تصميم أزرار الفيديو بألوان التطبيق */
+        .video-player {
+            position: relative;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #000;
+        }
+        
+        .video-player video {
+            width: 100%;
+            display: block;
+        }
+        
+        .post-location {
+            color: #e53935;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        
+        .post-actions {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #666;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .post-action.liked {
+            color: #e53935;
+        }
+        
+        .post-action:hover {
+            color: #e53935;
+        }
+        
+        .post-action.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .post-action.disabled:hover {
+            color: #ccc;
+        }
+        
+        /* ثلاث نقاط للتحكم بالمنشور */
+        .post-options {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            cursor: pointer;
+            color: #888;
+            background: rgba(255,255,255,0.9);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .post-menu {
+            position: absolute;
+            top: 50px;
+            left: 15px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+            display: none;
+        }
+        
+        .post-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .post-menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .post-menu-item:hover {
+            background: #f9f9f9;
+        }
+        
+        /* التعليقات */
+        .comments-section {
+            padding: 0 15px 15px;
+            display: none;
+        }
+        
+        .comment {
+            display: flex;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .comment-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            margin-left: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .comment-content {
+            flex: 1;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .comment-user {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .comment-text {
+            margin-bottom: 5px;
+        }
+        
+        .comment-time {
+            font-size: 11px;
+            color: #888;
+        }
+        
+        /* ثلاث نقاط للتحكم بالتعليق */
+        .comment-options {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            cursor: pointer;
+            color: #888;
+        }
+        
+        .comment-menu {
+            position: absolute;
+            left: 0;
+            top: 25px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+            display: none;
+        }
+        
+        .comment-menu-item {
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .comment-menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .comment-menu-item:hover {
+            background: #f9f9f9;
+        }
+        
+        /* إعجاب التعليقات */
+        .comment-like {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #888;
+            cursor: pointer;
+        }
+        
+        .comment-like.liked {
+            color: #e53935;
+        }
+        
+        .comment-likers {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .comment-likers-avatars {
+            display: flex;
+        }
+        
+        .comment-liker-avatar {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid white;
+            margin-right: -5px;
+            overflow: hidden;
+        }
+        
+        .comment-liker-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .add-comment {
+            display: flex;
+            margin-top: 15px;
+        }
+        
+        .comment-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .comment-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .comment-btn.disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* نافذة عرض الوسائط */
+        .media-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .media-modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .media-modal-content img, .media-modal-content video {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+        }
+        
+        .media-modal-close {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .media-views {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* صفحات المعلومات */
+        .info-page {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .info-page h2 {
+            margin-bottom: 15px;
+            color: #e53935;
+            text-align: center;
+        }
+        
+        .info-page p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .developer-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .developer-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .developer-link i {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: #e53935;
+        }
+        
+        /* نافذة التأكيد */
+        .confirm-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .confirm-box {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+        }
+        
+        .confirm-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .confirm-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .confirm-yes {
+            background-color: #e53935;
+            color: white;
+        }
+        
+        .confirm-no {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* إخفاء عناصر الرفع */
+        #avatar-input, #image-input, #video-input {
+            display: none;
+        }
+        
+        .error-message {
+            color: #e53935;
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+        }
+        
+        /* إحصائيات الحساب تحت الاسم */
+        .profile-numbers {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .profile-number {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .profile-number-value {
+            font-weight: bold;
+        }
+        
+        .profile-number-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* نتائج البحث - منشورات */
+        .search-post-result {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .search-post-content {
+            padding: 15px;
+        }
+
+        .search-post-media {
+            margin-top: 10px;
+        }
+
+        .search-post-media img, .search-post-media video {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+
+        .search-post-stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .search-post-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* زر زيارة الملف الشخصي */
+        .visit-profile-btn {
+            background: #f0f0f0;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+
+        .visit-profile-btn:hover {
+            background: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        /* صفحة الملف الشخصي للآخرين */
+        .other-profile-header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .other-profile-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* محرر الصورة */
+        .image-editor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            display: none;
+        }
+
+        .image-editor-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .image-editor-preview {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .image-editor-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .image-editor-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .save-crop {
+            background: #e53935;
+            color: white;
+        }
+
+        .cancel-crop {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        /* عداد الكلمات */
+        .word-count {
+            text-align: left;
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .word-count.warning {
+            color: #e53935;
+        }
+
+        /* زر اختيار ملف محسن */
+        .file-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .file-input-label {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .file-input-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* خيارات النشر */
+        .post-options-container {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .post-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        .post-option:last-child {
+            margin-bottom: 0;
+        }
+
+        .post-option-label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #e53935, #43a047);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* زر المشاركة */
+        .share-btn {
+            background: transparent;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s;
+        }
+
+        .share-btn:hover {
+            color: #e53935;
+        }
+
+        /* زر المشاركة في الإجراءات */
+        .post-action.share {
+            color: #666;
+        }
+
+        .post-action.share:hover {
+            color: #e53935;
+        }
+
+        /* إشارة تعليقات متوقفة */
+        .comments-disabled {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .comments-disabled i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* نافذة معاينة إحصائيات المنشور */
+        .post-stats-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            display: none;
+        }
+
+        .post-stats-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            width: 80%;
+            max-width: 300px;
+            text-align: center;
+        }
+
+        .post-stats-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .post-stats-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .post-stats-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-stats-label {
+            color: #666;
+        }
+
+        .post-stats-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* تأثير الضغط المطول */
+        .profile-post:active {
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+
+        /* منع التحديد */
+        .no-select {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        /* واجهة التعليقات المنبثقة */
+        .comments-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .comments-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .comments-modal-title {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .comments-modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .comments-modal-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .comments-modal-input {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            background: white;
+            position: sticky;
+            bottom: 0;
+        }
+
+        .comments-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .comments-text-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .comments-send-btn {
+            background: linear-gradient(135deg, #e53935, #43a047);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* شريط التقدم للنشر */
+        .publishing-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+            display: none;
+        }
+
+        .publishing-progress-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            max-width: 300px;
+            width: 80%;
+        }
+
+        .publishing-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .publishing-progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #e53935, #43a047);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .publishing-progress-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .publishing-success {
+            color: #43a047;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* زر المشاركة قيد التطوير */
+        .post-action.development {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .post-action.development:hover {
+            color: #ccc;
+        }
+
+        /* مشغل الفيديو المحسن */
+        .video-js {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+        }
+
+        .vjs-control-bar {
+            background: linear-gradient(135deg, #e53935, #43a047) !important;
+        }
+
+        .vjs-play-progress {
+            background: white !important;
+        }
+
+        .vjs-slider {
+            background: rgba(255,255,255,0.3) !important;
+        }
+
+        /* مشغل فيديو مشابه لليوتيوب */
+        .youtube-style-player {
+            position: relative;
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .youtube-style-player video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .youtube-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 20px 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #e53935;
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+        }
+
+        .progress-handle {
+            width: 12px;
+            height: 12px;
+            background: #e53935;
+            border-radius: 50%;
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .progress-bar:hover .progress-handle {
+            opacity: 1;
+        }
+
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-left, .control-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn.large {
+            font-size: 20px;
+        }
+
+        .time-display {
+            color: white;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .volume-slider {
+            width: 60px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .volume-level {
+            height: 100%;
+            background: white;
+            border-radius: 2px;
+            width: 100%;
+        }
+
+        .fullscreen-btn {
+            margin-left: 10px;
+        }
+
+        /* إخفاء شريط التقدم القديم */
+        .progress-container {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- الشريط العلوي -->
+        <div class="top-bar hidden" id="top-bar">
+            <div class="logo">
+                <i class="fas fa-feather-alt"></i>
+                <span id="app-name">KLOKTOK</span>
+            </div>
+            <div class="top-icons">
+                <i class="fas fa-search" id="search-btn"></i>
+                <i class="fas fa-bell" id="notifications-btn"></i>
+            </div>
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="pages-container">
+            <!-- صفحة تسجيل الدخول -->
+            <div class="page active" id="login-page">
+                <div class="auth-container">
+                    <div class="auth-form">
+                        <h2 class="auth-title" id="login-title">تسجيل الدخول إلى KLOKTOK</h2>
+                        <div class="form-group">
+                            <label for="login-email" id="login-email-label">البريد الإلكتروني</label>
+                            <input type="email" id="login-email" class="form-control" placeholder="أدخل بريدك الإلكتروني">
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password" id="login-password-label">كلمة المرور</label>
+                            <input type="password" id="login-password" class="form-control" placeholder="أدخل كلمة المرور">
+                        </div>
+                        <div class="error-message" id="login-error"></div>
+                        <button class="auth-btn" id="login-btn">تسجيل الدخول</button>
+                        <div class="auth-switch">
+                            <span id="no-account">ليس لديك حساب؟</span> <span class="auth-link" id="go-to-register">سجل الآن</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- صفحة إنشاء حساب -->
+            <div class="page" id="register-page">
+                <div class="auth-container">
+                    <div class="auth-form">
+                        <h2 class="auth-title" id="register-title">انضم إلى KLOKTOK</h2>
+                        
+                        <div class="avatar-upload">
+                            <div class="avatar-preview" id="avatar-preview">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <input type="file" id="avatar-input" accept="image/*">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="register-name" id="register-name-label">الاسم الكامل</label>
+                            <input type="text" id="register-name" class="form-control" placeholder="أدخل اسمك الكامل">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email" id="register-email-label">البريد الإلكتروني</label>
+                            <input type="email" id="register-email" class="form-control" placeholder="أدخل بريدك الإلكتروني">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password" id="register-password-label">كلمة المرور</label>
+                            <input type="password" id="register-password" class="form-control" placeholder="أنشئ كلمة مرور قوية">
+                        </div>
+                        <div class="form-group">
+                            <label for="register-confirm" id="register-confirm-label">تأكيد كلمة المرور</label>
+                            <input type="password" id="register-confirm" class="form-control" placeholder="أعد إدخال كلمة المرور">
+                        </div>
+                        <div class="error-message" id="register-error"></div>
+                        <button class="auth-btn" id="register-btn">إنشاء حساب</button>
+                        <div class="auth-switch">
+                            <span id="have-account">لديك حساب بالفعل؟</span> <span class="auth-link" id="go-to-login">سجل الدخول</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة الرئيسية -->
+            <div class="page" id="home-page">
+                <!-- تم إزالة شريط التقدم القديم -->
+                
+                <div id="posts-container">
+                    <!-- المنشورات ستظهر هنا -->
+                </div>
+                
+                <div class="empty-state" id="home-empty">
+                    <i class="fas fa-users"></i>
+                    <h3 id="no-posts-title">لا توجد منشورات</h3>
+                    <p id="no-posts-text">ابدأ بمتابعة أصدقائك لرؤية منشوراتهم هنا</p>
+                </div>
+            </div>
+            
+            <!-- صفحة النشر -->
+            <div class="page" id="create-page">
+                <div class="create-post">
+                    <textarea id="post-text" placeholder="ماذا يدور في ذهنك؟"></textarea>
+                    
+                    <div class="media-preview" id="image-preview">
+                        <img id="preview-image" src="" alt="معاينة الصورة">
+                    </div>
+                    
+                    <div class="media-preview" id="video-preview">
+                        <!-- مشغل الفيديو الجديد -->
+                        <div class="youtube-style-player" id="youtube-player" style="display: none;">
+                            <video id="preview-video"></video>
+                            <div class="youtube-controls">
+                                <div class="progress-bar">
+                                    <div class="progress-fill">
+                                        <div class="progress-handle"></div>
+                                    </div>
+                                </div>
+                                <div class="control-buttons">
+                                    <div class="control-left">
+                                        <button class="control-btn large" id="play-pause-btn">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <div class="volume-control">
+                                            <button class="control-btn" id="volume-btn">
+                                                <i class="fas fa-volume-up"></i>
+                                            </button>
+                                            <div class="volume-slider">
+                                                <div class="volume-level"></div>
+                                            </div>
+                                        </div>
+                                        <div class="time-display">
+                                            <span id="current-time">0:00</span> / <span id="duration">0:00</span>
+                                        </div>
+                                    </div>
+                                    <div class="control-right">
+                                        <button class="control-btn" id="settings-btn">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <button class="control-btn fullscreen-btn" id="fullscreen-btn">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- شريط التقدم للرفع -->
+                    <div class="upload-progress-container" id="upload-progress-container">
+                        <div class="upload-progress-bar">
+                            <div class="upload-progress-fill" id="upload-progress-fill"></div>
+                        </div>
+                        <div class="upload-progress-text" id="upload-progress-text">جاري رفع الملف...</div>
+                    </div>
+                    
+                    <!-- خيارات النشر -->
+                    <div class="post-options-container" id="post-options-container">
+                        <div class="post-option">
+                            <span class="post-option-label" id="allow-comments-label">السماح بالتعليقات</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="allow-comments" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="create-options">
+                        <div class="create-option" id="add-image">
+                            <i class="fas fa-image"></i>
+                            <span>صورة</span>
+                        </div>
+                        <div class="create-option" id="add-video">
+                            <i class="fas fa-video"></i>
+                            <span>فيديو</span>
+                        </div>
+                    </div>
+                    
+                    <input type="file" id="image-input" accept="image/*">
+                    <input type="file" id="video-input" accept="video/*">
+                    
+                    <button class="post-btn" id="publish-btn">نشر</button>
+                </div>
+            </div>
+            
+            <!-- صفحة الحساب -->
+            <div class="page" id="profile-page">
+                <!-- زر الإعدادات في الأعلى -->
+                <div class="profile-settings">
+                    <button class="settings-btn-top" id="settings-btn-top">
+                        <i class="fas fa-cog"></i>
+                        <span id="settings-text">الإعدادات</span>
+                    </button>
+                </div>
+                
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        <img id="profile-avatar-img" src="" alt="صورة الملف الشخصي">
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profile-name">اسم المستخدم</h2>
+                        <p id="profile-bio"></p>
+                        <!-- إحصائيات الحساب تحت الاسم -->
+                        <div class="profile-numbers">
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="profile-posts-count">0</span>
+                                <span class="profile-number-label" id="posts-label">منشور</span>
+                            </div>
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="profile-followers-count">0</span>
+                                <span class="profile-number-label" id="followers-label">مشتركين</span>
+                            </div>
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="profile-likes-count">0</span>
+                                <span class="profile-number-label" id="likes-label">إعجابات</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- منشورات الحساب (مربعات صغيرة) -->
+                <div class="profile-posts" id="profile-posts">
+                    <!-- منشورات الحساب ستظهر هنا -->
+                </div>
+                
+                <div class="empty-state" id="profile-empty">
+                    <i class="fas fa-camera"></i>
+                    <h3 id="no-profile-posts-title">لا توجد منشورات</h3>
+                    <p id="no-profile-posts-text">شارك أول منشور لك ليظهر هنا</p>
+                </div>
+            </div>
+
+            <!-- صفحة الملف الشخصي للآخرين -->
+            <div class="page" id="other-profile-page">
+                <div class="other-profile-header">
+                    <div class="profile-avatar">
+                        <img id="other-profile-avatar-img" src="" alt="صورة الملف الشخصي">
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="other-profile-name">اسم المستخدم</h2>
+                        <p id="other-profile-bio"></p>
+                        <!-- إحصائيات الحساب تحت الاسم -->
+                        <div class="profile-numbers">
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="other-profile-posts-count">0</span>
+                                <span class="profile-number-label">منشور</span>
+                            </div>
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="other-profile-followers-count">0</span>
+                                <span class="profile-number-label">مشتركين</span>
+                            </div>
+                            <div class="profile-number">
+                                <span class="profile-number-value" id="other-profile-likes-count">0</span>
+                                <span class="profile-number-label">إعجابات</span>
+                            </div>
+                        </div>
+                        <div class="other-profile-actions">
+                            <button class="subscribe-btn" id="other-profile-subscribe-btn">اشتراك</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- منشورات الحساب (مربعات صغيرة) -->
+                <div class="profile-posts" id="other-profile-posts">
+                    <!-- منشورات الحساب ستظهر هنا -->
+                </div>
+                
+                <div class="empty-state" id="other-profile-empty">
+                    <i class="fas fa-camera"></i>
+                    <h3>لا توجد منشورات</h3>
+                    <p>لم يقم هذا المستخدم بمشاركة أي منشورات بعد</p>
+                </div>
+            </div>
+            
+            <!-- صفحة الإعدادات -->
+            <div class="page" id="settings-page">
+                <div class="settings-section">
+                    <div class="settings-header" id="account-settings-header">الحساب</div>
+                    <div class="menu-item" id="edit-profile-btn">
+                        <i class="fas fa-user-edit"></i>
+                        <span id="edit-profile-text">تعديل الملف الشخصي</span>
+                    </div>
+                    <div class="menu-item" id="privacy-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        <span id="privacy-text">الخصوصية</span>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <div class="settings-header" id="general-settings-header">عام</div>
+                    <div class="menu-item" id="language-btn">
+                        <i class="fas fa-globe"></i>
+                        <span id="language-text">اللغة</span>
+                    </div>
+                    <div class="menu-item" id="help-btn">
+                        <i class="fas fa-question-circle"></i>
+                        <span id="help-text">المساعدة</span>
+                    </div>
+                    <div class="menu-item" id="about-btn">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="about-text">حول التطبيق</span>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <div class="menu-item" id="logout-settings-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span id="logout-text">تسجيل الخروج</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- صفحة تعديل الملف الشخصي -->
+            <div class="page" id="edit-profile-page">
+                <div class="auth-form">
+                    <h2 class="auth-title" id="edit-profile-title">تعديل الملف الشخصي</h2>
+                    
+                    <div class="file-input-container">
+                        <div class="avatar-preview" id="edit-avatar-preview">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <label for="edit-avatar-input" class="file-input-label">
+                            <i class="fas fa-camera"></i>
+                            تغيير صورة الملف الشخصي
+                        </label>
+                        <input type="file" id="edit-avatar-input" accept="image/*">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-name" id="edit-name-label">الاسم الكامل</label>
+                        <input type="text" id="edit-name" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-bio" id="edit-bio-label">نبذة عنك (6 كلمات كحد أقصى)</label>
+                        <textarea id="edit-bio" class="form-control" rows="3" placeholder="أخبرنا المزيد عنك (6 كلمات كحد أقصى)"></textarea>
+                        <div class="word-count" id="edit-bio-count">0/6 كلمات</div>
+                    </div>
+                    
+                    <button class="auth-btn" id="save-profile-btn">حفظ التغييرات</button>
+                </div>
+            </div>
+            
+            <!-- صفحة الخصوصية -->
+            <div class="page" id="privacy-page">
+                <div class="info-page">
+                    <h2 id="privacy-title">سياسة الخصوصية</h2>
+                    <p id="privacy-description">في KLOKTOK، نحن نأخذ خصوصيتك على محمل الجد. تشرح سياسة الخصوصية هذه كيفية جمعنا واستخدامنا ومشاركتنا وحماية معلوماتك.</p>
+                    
+                    <h3 id="privacy-info-title">المعلومات التي نجمعها</h3>
+                    <p id="privacy-info-desc">نجمع المعلومات التي تقدمها لنا مباشرة مثل:</p>
+                    <ul>
+                        <li id="privacy-info-1">معلومات الحساب (الاسم، البريد الإلكتروني، صورة الملف الشخصي)</li>
+                        <li id="privacy-info-2">المحتوى الذي تنشره (النصوص، الصور، الفيديوهات)</li>
+                        <li id="privacy-info-3">معلومات الموقع إذا اخترت مشاركتها</li>
+                    </ul>
+                    
+                    <h3 id="privacy-usage-title">كيف نستخدم معلوماتك</h3>
+                    <p id="privacy-usage-desc">نستخدم معلوماتك لتقديم وتحسين وتخصيص خدماتنا، بما في ذلك:</p>
+                    <ul>
+                        <li id="privacy-usage-1">إنشاء وإدارة حسابك</li>
+                        <li id="privacy-usage-2">عرض المحتوى الذي تشاركه</li>
+                        <li id="privacy-usage-3">توصيل المحتوى المناسب لك</li>
+                        <li id="privacy-usage-4">تحسين تجربة المستخدم العامة</li>
+                    </ul>
+                    
+                    <h3 id="privacy-sharing-title">مشاركة المعلومات</h3>
+                    <p id="privacy-sharing-desc">لا نبيع معلوماتك الشخصية لأطراف ثالثة. قد نشارك معلوماتك في الحالات التالية:</p>
+                    <ul>
+                        <li id="privacy-sharing-1">بموافقتك</li>
+                        <li id="privacy-sharing-2">للتزام قانوني</li>
+                        <li id="privacy-sharing-3">لحماية حقوقنا ومستخدمينا</li>
+                    </ul>
+                    
+                    <h3 id="privacy-security-title">أمان المعلومات</h3>
+                    <p id="privacy-security-desc">نحن نستخدم إجراءات أمنية تقنية وإدارية معقولة لحماية معلوماتك من الوصول غير المصرح به أو التعديل أو الإفشاء أو التدمير.</p>
+                </div>
+            </div>
+            
+            <!-- صفحة تغيير اللغة -->
+            <div class="page" id="language-page">
+                <div class="settings-section">
+                    <div class="settings-header" id="language-settings-header">اختر اللغة</div>
+                    <div class="menu-item language-option" data-lang="ar">
+                        <i class="fas fa-check" style="display: none;"></i>
+                        <span>العربية</span>
+                    </div>
+                    <div class="menu-item language-option" data-lang="en">
+                        <i class="fas fa-check" style="display: none;"></i>
+                        <span>English</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- صفحة المساعدة -->
+            <div class="page" id="help-page">
+                <div class="info-page">
+                    <h2 id="help-title">مركز المساعدة</h2>
+                    <p id="help-description">مرحبًا بك في مركز مساعدة KLOKTOK. هنا يمكنك العثور على إجابات للأسئلة الشائعة ومعلومات الاتصال بالمطور.</p>
+                    
+                    <h3 id="faq-title">الأسئلة الشائعة</h3>
+                    
+                    <h4 id="faq-1-title">كيف أنشئ حسابًا جديدًا؟</h4>
+                    <p id="faq-1-answer">انقر على "سجل الآن" في صفحة تسجيل الدخول واملأ المعلومات المطلوبة بما في ذلك اسمك، البريد الإلكتروني، وكلمة المرور.</p>
+                    
+                    <h4 id="faq-2-title">كيف أنشر منشورًا؟</h4>
+                    <p id="faq-2-answer">انقر على زر "+" في الشريط السفلي، اكتب محتوى منشورك، وأضف صورًا أو فيديوهات إذا أردت، ثم انقر على "نشر".</p>
+                    
+                    <h4 id="faq-3-title">كيف أعدل ملفي الشخصي؟</h4>
+                    <p id="faq-3-answer">اذهب إلى صفحة حسابك، انقر على "الإعدادات"، ثم اختر "تعديل الملف الشخصي".</p>
+                    
+                    <h3 id="contact-title">اتصل بالمطور</h3>
+                    <p id="contact-description">إذا كنت بحاجة إلى مساعدة إضافية، يمكنك التواصل مع المطور عبر:</p>
+                    
+                    <div class="developer-links">
+                        <a href="https://www.instagram.com/sou__fiane15?igsh=ZzZ2Y3BybTBpaXF5" class="developer-link" target="_blank">
+                            <i class="fab fa-instagram"></i>
+                            <span>إنستغرام</span>
+                        </a>
+                        <a href="https://youtube.com/@mafyozi_m11?si=_n-7zYT3Wdiv4I7S" class="developer-link" target="_blank">
+                            <i class="fab fa-youtube"></i>
+                            <span>يوتيوب</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- صفحة حول التطبيق -->
+            <div class="page" id="about-page">
+                <div class="info-page">
+                    <h2 id="about-title">حول KLOKTOK</h2>
+                    <p id="about-description">KLOKTOK هو تطبيق تواصل اجتماعي مبتكر يهدف إلى ربط الناس ومشاركة اللحظات المهمة في حياتهم.</p>
+                    
+                    <h3 id="features-title">مميزات التطبيق</h3>
+                    <ul>
+                        <li id="feature-1">إنشاء منشورات نصية مع إمكانية إضافة الصور والفيديوهات</li>
+                        <li id="feature-2">مشاركة موقعك الجغرافي مع الأصدقاء</li>
+                        <li id="feature-3">تفاعل مع منشورات الآخرين عبر الإعجابات والتعليقات</li>
+                        <li id="feature-4">ملف شخصي قابل للتخصيص بالكامل</li>
+                        <li id="feature-5">إعدادات خصوصية متقدمة</li>
+                    </ul>
+                    
+                    <h3 id="vision-title">رؤيتنا</h3>
+                    <p id="vision-description">نحن نؤمن بقوة التواصل الإنساني ونسعى لخلق منصة تجمع الناس معًا في فضاء رقمي آمن وممتع.</p>
+                    
+                    <h3 id="version-title">الإصدار</h3>
+                    <p id="version">KLOKTOK 1.0.0</p>
+                    
+                    <p id="thanks">شكرًا لاستخدامك KLOKTOK! نحن نقدر ثقتك ونعمل باستمرار على تحسين تجربتك.</p>
+                </div>
+            </div>
+            
+            <!-- صفحة البحث -->
+            <div class="page" id="search-page">
+                <div class="search-container">
+                    <div class="search-bar">
+                        <input type="text" id="search-input" placeholder="ابحث عن أصدقاء أو منشورات...">
+                        <button class="search-btn"><i class="fas fa-search"></i></button>
+                    </div>
+                    
+                    <div class="search-categories">
+                        <div class="search-category active" data-category="all" id="search-all">الكل</div>
+                        <div class="search-category" data-category="people" id="search-people">الأشخاص</div>
+                        <div class="search-category" data-category="posts" id="search-posts">المنشورات</div>
+                    </div>
+                    
+                    <div class="search-results" id="search-results">
+                        <!-- نتائج البحث ستظهر هنا -->
+                    </div>
+                </div>
+                
+                <div class="empty-state" id="search-empty">
+                    <i class="fas fa-search"></i>
+                    <h3 id="search-empty-title">ابدأ بالبحث</h3>
+                    <p id="search-empty-text">استخدم شريط البحث أعلاه للعثور على الأشخاص أو المحتوى</p>
+                </div>
+            </div>
+            
+            <!-- صفحة الإشعارات -->
+            <div class="page" id="notifications-page">
+                <div id="notifications-container">
+                    <!-- الإشعارات ستظهر هنا -->
+                </div>
+                
+                <div class="empty-state" id="notifications-empty">
+                    <i class="fas fa-bell"></i>
+                    <h3 id="no-notifications-title">لا توجد إشعارات</h3>
+                    <p id="no-notifications-text">سيظهر هنا الإشعارات عندما تتلقى تفاعلات جديدة</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- الشريط السفلي -->
+        <div class="bottom-bar hidden" id="bottom-bar">
+            <div class="nav-item active" data-page="home-page">
+                <i class="fas fa-home"></i>
+                <div class="nav-text" id="home-text">الرئيسية</div>
+            </div>
+            
+            <div class="nav-item" data-page="create-page">
+                <div class="add-btn">
+                    <i class="fas fa-plus"></i>
+                </div>
+            </div>
+            
+            <div class="nav-item" data-page="profile-page">
+                <i class="fas fa-user"></i>
+                <div class="nav-text" id="profile-text">حسابي</div>
+            </div>
+        </div>
+        
+        <!-- نافذة تأكيد تسجيل الخروج -->
+        <div class="confirm-modal" id="logout-confirm">
+            <div class="confirm-box">
+                <h3 id="logout-confirm-title">تأكيد تسجيل الخروج</h3>
+                <p id="logout-confirm-text">هل أنت متأكد أنك تريد تسجيل الخروج؟</p>
+                <div class="confirm-buttons">
+                    <button class="confirm-btn confirm-yes" id="confirm-logout">نعم</button>
+                    <button class="confirm-btn confirm-no" id="cancel-logout">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة تأكيد حذف المنشور -->
+        <div class="confirm-modal" id="delete-post-confirm">
+            <div class="confirm-box">
+                <h3>تأكيد حذف المنشور</h3>
+                <p>هل أنت متأكد أنك تريد حذف هذا المنشور؟</p>
+                <div class="confirm-buttons">
+                    <button class="confirm-btn confirm-yes" id="confirm-delete-post">نعم</button>
+                    <button class="confirm-btn confirm-no" id="cancel-delete-post">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة تعديل المنشور -->
+        <div class="confirm-modal" id="edit-post-modal">
+            <div class="confirm-box">
+                <h3>تعديل المنشور</h3>
+                <textarea id="edit-post-text" rows="4" style="width: 100%; margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"></textarea>
+                <div class="confirm-buttons">
+                    <button class="confirm-btn confirm-yes" id="confirm-edit-post">حفظ</button>
+                    <button class="confirm-btn confirm-no" id="cancel-edit-post">إلغاء</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- نافذة عرض الوسائط -->
+        <div class="media-modal" id="media-modal">
+            <div class="media-modal-content">
+                <button class="media-modal-close" id="media-modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div id="media-modal-body">
+                    <!-- محتوى الوسائط سيظهر هنا -->
+                </div>
+                <div class="media-views" id="media-views">
+                    <i class="fas fa-eye"></i>
+                    <span id="views-count">0</span> مشاهدة
+                </div>
+            </div>
+        </div>
+
+        <!-- محرر الصورة -->
+        <div class="image-editor" id="image-editor">
+            <div class="image-editor-container">
+                <img id="editor-preview" class="image-editor-preview" src="" alt="معاينة الصورة">
+                <div class="image-editor-controls">
+                    <button class="image-editor-btn save-crop" id="save-crop">حفظ</button>
+                    <button class="image-editor-btn cancel-crop" id="cancel-crop">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- نافذة معاينة إحصائيات المنشور -->
+        <div class="post-stats-preview" id="post-stats-preview">
+            <div class="post-stats-box">
+                <h3 class="post-stats-title">إحصائيات المنشور</h3>
+                <div class="post-stats-item">
+                    <span class="post-stats-label">الإعجابات</span>
+                    <span class="post-stats-value" id="stats-likes">0</span>
+                </div>
+                <div class="post-stats-item">
+                    <span class="post-stats-label">التعليقات</span>
+                    <span class="post-stats-value" id="stats-comments">0</span>
+                </div>
+                <div class="post-stats-item">
+                    <span class="post-stats-label">المشاهدات</span>
+                    <span class="post-stats-value" id="stats-views">0</span>
+                </div>
+                <button class="confirm-btn confirm-no" id="close-stats-preview" style="margin-top: 15px;">إغلاق</button>
+            </div>
+        </div>
+
+        <!-- واجهة التعليقات المنبثقة -->
+        <div class="comments-modal" id="comments-modal">
+            <div class="comments-modal-header">
+                <div class="comments-modal-title">التعليقات</div>
+                <button class="comments-modal-close" id="comments-modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="comments-modal-content" id="comments-modal-content">
+                <!-- التعليقات ستظهر هنا -->
+            </div>
+            <div class="comments-modal-input">
+                <div class="comments-input-container">
+                    <input type="text" class="comments-text-input" id="comments-text-input" placeholder="أضف تعليقًا...">
+                    <button class="comments-send-btn" id="comments-send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط التقدم للنشر -->
+        <div class="publishing-progress" id="publishing-progress">
+            <div class="publishing-progress-content">
+                <div class="publishing-progress-text" id="publishing-progress-text">جاري النشر...</div>
+                <div class="publishing-progress-bar">
+                    <div class="publishing-progress-fill" id="publishing-progress-fill"></div>
+                </div>
+                <div class="publishing-success" id="publishing-success">
+                    <i class="fas fa-check-circle"></i> تم النشر بنجاح!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://vjs.zencdn.net/8.10.0/video.js"></script>
+    <script>
+        // حالة التطبيق
+        let currentUser = null;
+        let isLoggedIn = false;
+        let allPosts = []; // جميع المنشورات (للصفحة الرئيسية)
+        let userPosts = []; // منشورات المستخدم الحالي (لصفحة الحساب)
+        let selectedImage = null;
+        let selectedVideo = null;
+        let registeredUsers = []; // تخزين المستخدمين المسجلين
+        let subscriptions = []; // المتابعات
+        let notifications = []; // الإشعارات
+        let currentLanguage = 'ar'; // اللغة الحالية
+        let viewedPosts = new Set(); // لتتبع المنشورات التي تم مشاهدتها
+        let currentSearchCategory = 'all'; // فئة البحث الحالية
+        let currentEditingPostId = null; // المنشور الحالي الذي يتم تعديله
+        let currentDeletingPostId = null; // المنشور الحالي الذي يتم حذفه
+        let longPressTimer = null; // مؤقت للضغط المطول
+        let currentCommentsPostId = null; // المنشور الحالي الذي يتم عرض تعليقاته
+        
+        // مشغل الفيديو
+        let currentVideo = null;
+        let isPlaying = false;
+        let currentVolume = 1;
+
+        // ترجمة النصوص للغات المختلفة
+        const translations = {
+            ar: {
+                // تسجيل الدخول وإنشاء حساب
+                'login-title': 'تسجيل الدخول إلى KLOKTOK',
+                'login-email-label': 'البريد الإلكتروني',
+                'login-password-label': 'كلمة المرور',
+                'no-account': 'ليس لديك حساب؟',
+                'go-to-register': 'سجل الآن',
+                'register-title': 'انضم إلى KLOKTOK',
+                'register-name-label': 'الاسم الكامل',
+                'register-email-label': 'البريد الإلكتروني',
+                'register-password-label': 'كلمة المرور',
+                'register-confirm-label': 'تأكيد كلمة المرور',
+                'have-account': 'لديك حساب بالفعل؟',
+                'go-to-login': 'سجل الدخول',
+                
+                // الصفحة الرئيسية
+                'no-posts-title': 'لا توجد منشورات',
+                'no-posts-text': 'ابدأ بمتابعة أصدقائك لرؤية منشوراتهم هنا',
+                
+                // صفحة الحساب
+                'settings-text': 'الإعدادات',
+                'posts-label': 'منشور',
+                'followers-label': 'مشتركين',
+                'likes-label': 'إعجابات',
+                'no-profile-posts-title': 'لا توجد منشورات',
+                'no-profile-posts-text': 'شارك أول منشور لك ليظهر هنا',
+                
+                // الإعدادات
+                'account-settings-header': 'الحساب',
+                'edit-profile-text': 'تعديل الملف الشخصي',
+                'privacy-text': 'الخصوصية',
+                'general-settings-header': 'عام',
+                'language-text': 'اللغة',
+                'help-text': 'المساعدة',
+                'about-text': 'حول التطبيق',
+                'logout-text': 'تسجيل الخروج',
+                
+                // تعديل الملف الشخصي
+                'edit-profile-title': 'تعديل الملف الشخصي',
+                'edit-name-label': 'الاسم الكامل',
+                'edit-bio-label': 'نبذة عنك (6 كلمات كحد أقصى)',
+                
+                // الخصوصية
+                'privacy-title': 'سياسة الخصوصية',
+                'privacy-description': 'في KLOKTOK، نحن نأخذ خصوصيتك على محمل الجد. تشرح سياسة الخصوصية هذه كيفية جمعنا واستخدامنا ومشاركتنا وحماية معلوماتك.',
+                'privacy-info-title': 'المعلومات التي نجمعها',
+                'privacy-info-desc': 'نجمع المعلومات التي تقدمها لنا مباشرة مثل:',
+                'privacy-info-1': 'معلومات الحساب (الاسم، البريد الإلكتروني، صورة الملف الشخصي)',
+                'privacy-info-2': 'المحتوى الذي تنشره (النصوص، الصور، الفيديوهات)',
+                'privacy-info-3': 'معلومات الموقع إذا اخترت مشاركتها',
+                'privacy-usage-title': 'كيف نستخدم معلوماتك',
+                'privacy-usage-desc': 'نستخدم معلوماتك لتقديم وتحسين وتخصيص خدماتنا، بما في ذلك:',
+                'privacy-usage-1': 'إنشاء وإدارة حسابك',
+                'privacy-usage-2': 'عرض المحتوى الذي تشاركه',
+                'privacy-usage-3': 'توصيل المحتوى المناسب لك',
+                'privacy-usage-4': 'تحسين تجربة المستخدم العامة',
+                'privacy-sharing-title': 'مشاركة المعلومات',
+                'privacy-sharing-desc': 'لا نبيع معلوماتك الشخصية لأطراف ثالثة. قد نشارك معلوماتك في الحالات التالية:',
+                'privacy-sharing-1': 'بموافقتك',
+                'privacy-sharing-2': 'للتزام قانوني',
+                'privacy-sharing-3': 'لحماية حقوقنا ومستخدمينا',
+                'privacy-security-title': 'أمان المعلومات',
+                'privacy-security-desc': 'نحن نستخدم إجراءات أمنية تقنية وإدارية معقولة لحماية معلوماتك من الوصول غير المصرح به أو التعديل أو الإفشاء أو التدمير.',
+                
+                // المساعدة
+                'help-title': 'مركز المساعدة',
+                'help-description': 'مرحبًا بك في مركز مساعدة KLOKTOK. هنا يمكنك العثور على إجابات للأسئلة الشائعة ومعلومات الاتصال بالمطور.',
+                'faq-title': 'الأسئلة الشائعة',
+                'faq-1-title': 'كيف أنشئ حسابًا جديدًا؟',
+                'faq-1-answer': 'انقر على "سجل الآن" في صفحة تسجيل الدخول واملأ المعلومات المطلوبة بما في ذلك اسمك، البريد الإلكتروني، وكلمة المرور.',
+                'faq-2-title': 'كيف أنشر منشورًا؟',
+                'faq-2-answer': 'انقر على زر "+" في الشريط السفلي، اكتب محتوى منشورك، وأضف صورًا أو فيديوهات إذا أردت، ثم انقر على "نشر".',
+                'faq-3-title': 'كيف أعدل ملفي الشخصي؟',
+                'faq-3-answer': 'اذهب إلى صفحة حسابك، انقر على "الإعدادات"، ثم اختر "تعديل الملف الشخصي".',
+                'contact-title': 'اتصل بالمطور',
+                'contact-description': 'إذا كنت بحاجة إلى مساعدة إضافية، يمكنك التواصل مع المطور عبر:',
+                
+                // حول التطبيق
+                'about-title': 'حول KLOKTOK',
+                'about-description': 'KLOKTOK هو تطبيق تواصل اجتماعي مبتكر يهدف إلى ربط الناس ومشاركة اللحظات المهمة في حياتهم.',
+                'features-title': 'مميزات التطبيق',
+                'feature-1': 'إنشاء منشورات نصية مع إمكانية إضافة الصور والفيديوهات',
+                'feature-2': 'مشاركة موقعك الجغرافي مع الأصدقاء',
+                'feature-3': 'تفاعل مع منشورات الآخرين عبر الإعجابات والتعليقات',
+                'feature-4': 'ملف شخصي قابل للتخصيص بالكامل',
+                'feature-5': 'إعدادات خصوصية متقدمة',
+                'vision-title': 'رؤيتنا',
+                'vision-description': 'نحن نؤمن بقوة التواصل الإنساني ونسعى لخلق منصة تجمع الناس معًا في فضاء رقمي آمن وممتع.',
+                'version-title': 'الإصدار',
+                'version': 'KLOKTOK 1.0.0',
+                'thanks': 'شكرًا لاستخدامك KLOKTOK! نحن نقدر ثقتك ونعمل باستمرار على تحسين تجربتك.',
+                
+                // البحث
+                'search-all': 'الكل',
+                'search-people': 'الأشخاص',
+                'search-posts': 'المنشورات',
+                'search-empty-title': 'ابدأ بالبحث',
+                'search-empty-text': 'استخدم شريط البحث أعلاه للعثور على الأشخاص أو المحتوى',
+                
+                // الإشعارات
+                'no-notifications-title': 'لا توجد إشعارات',
+                'no-notifications-text': 'سيظهر هنا الإشعارات عندما تتلقى تفاعلات جديدة',
+                
+                // الشريط السفلي
+                'home-text': 'الرئيسية',
+                'profile-text': 'حسابي',
+                
+                // تأكيد تسجيل الخروج
+                'logout-confirm-title': 'تأكيد تسجيل الخروج',
+                'logout-confirm-text': 'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+                
+                // خيارات النشر
+                'allow-comments-label': 'السماح بالتعليقات'
+            },
+            en: {
+                // تسجيل الدخول وإنشاء حساب
+                'login-title': 'Login to KLOKTOK',
+                'login-email-label': 'Email',
+                'login-password-label': 'Password',
+                'no-account': 'Don\'t have an account?',
+                'go-to-register': 'Sign up now',
+                'register-title': 'Join KLOKTOK',
+                'register-name-label': 'Full Name',
+                'register-email-label': 'Email',
+                'register-password-label': 'Password',
+                'register-confirm-label': 'Confirm Password',
+                'have-account': 'Already have an account?',
+                'go-to-login': 'Login',
+                
+                // الصفحة الرئيسية
+                'no-posts-title': 'No posts',
+                'no-posts-text': 'Start following friends to see their posts here',
+                
+                // صفحة الحساب
+                'settings-text': 'Settings',
+                'posts-label': 'Posts',
+                'followers-label': 'Followers',
+                'likes-label': 'Likes',
+                'no-profile-posts-title': 'No posts',
+                'no-profile-posts-text': 'Share your first post to appear here',
+                
+                // الإعدادات
+                'account-settings-header': 'Account',
+                'edit-profile-text': 'Edit Profile',
+                'privacy-text': 'Privacy',
+                'general-settings-header': 'General',
+                'language-text': 'Language',
+                'help-text': 'Help',
+                'about-text': 'About',
+                'logout-text': 'Logout',
+                
+                // تعديل الملف الشخصي
+                'edit-profile-title': 'Edit Profile',
+                'edit-name-label': 'Full Name',
+                'edit-bio-label': 'About you (6 words max)',
+                
+                // الخصوصية
+                'privacy-title': 'Privacy Policy',
+                'privacy-description': 'At KLOKTOK, we take your privacy seriously. This privacy policy explains how we collect, use, share, and protect your information.',
+                'privacy-info-title': 'Information We Collect',
+                'privacy-info-desc': 'We collect information you provide directly to us such as:',
+                'privacy-info-1': 'Account information (name, email, profile picture)',
+                'privacy-info-2': 'Content you post (texts, images, videos)',
+                'privacy-info-3': 'Location information if you choose to share it',
+                'privacy-usage-title': 'How We Use Your Information',
+                'privacy-usage-desc': 'We use your information to provide, improve, and personalize our services, including:',
+                'privacy-usage-1': 'Creating and managing your account',
+                'privacy-usage-2': 'Displaying content you share',
+                'privacy-usage-3': 'Recommending relevant content to you',
+                'privacy-usage-4': 'Improving overall user experience',
+                'privacy-sharing-title': 'Sharing Information',
+                'privacy-sharing-desc': 'We do not sell your personal information to third parties. We may share your information in the following cases:',
+                'privacy-sharing-1': 'With your consent',
+                'privacy-sharing-2': 'For legal compliance',
+                'privacy-sharing-3': 'To protect our rights and our users',
+                'privacy-security-title': 'Information Security',
+                'privacy-security-desc': 'We use reasonable technical and administrative security measures to protect your information from unauthorized access, modification, disclosure, or destruction.',
+                
+                // المساعدة
+                'help-title': 'Help Center',
+                'help-description': 'Welcome to KLOKTOK Help Center. Here you can find answers to frequently asked questions and developer contact information.',
+                'faq-title': 'Frequently Asked Questions',
+                'faq-1-title': 'How do I create a new account?',
+                'faq-1-answer': 'Click "Sign up now" on the login page and fill in the required information including your name, email, and password.',
+                'faq-2-title': 'How do I post?',
+                'faq-2-answer': 'Click the "+" button in the bottom bar, write your post content, add photos or videos if you want, then click "Publish".',
+                'faq-3-title': 'How do I edit my profile?',
+                'faq-3-answer': 'Go to your profile page, click "Settings", then choose "Edit Profile".',
+                'contact-title': 'Contact Developer',
+                'contact-description': 'If you need additional help, you can contact the developer via:',
+                
+                // حول التطبيق
+                'about-title': 'About KLOKTOK',
+                'about-description': 'KLOKTOK is an innovative social media app that aims to connect people and share important moments in their lives.',
+                'features-title': 'App Features',
+                'feature-1': 'Create text posts with ability to add photos and videos',
+                'feature-2': 'Share your location with friends',
+                'feature-3': 'Interact with others\' posts through likes and comments',
+                'feature-4': 'Fully customizable profile',
+                'feature-5': 'Advanced privacy settings',
+                'vision-title': 'Our Vision',
+                'vision-description': 'We believe in the power of human connection and strive to create a platform that brings people together in a safe and enjoyable digital space.',
+                'version-title': 'Version',
+                'version': 'KLOKTOK 1.0.0',
+                'thanks': 'Thank you for using KLOKTOK! We appreciate your trust and are constantly working to improve your experience.',
+                
+                // البحث
+                'search-all': 'All',
+                'search-people': 'People',
+                'search-posts': 'Posts',
+                'search-empty-title': 'Start searching',
+                'search-empty-text': 'Use the search bar above to find people or content',
+                
+                // الإشعارات
+                'no-notifications-title': 'No notifications',
+                'no-notifications-text': 'Notifications will appear here when you receive new interactions',
+                
+                // الشريط السفلي
+                'home-text': 'Home',
+                'profile-text': 'Profile',
+                
+                // تأكيد تسجيل الخروج
+                'logout-confirm-title': 'Confirm Logout',
+                'logout-confirm-text': 'Are you sure you want to logout?',
+                
+                // خيارات النشر
+                'allow-comments-label': 'Allow Comments'
+            }
+        };
+
+        // عناصر DOM
+        const loginPage = document.getElementById('login-page');
+        const registerPage = document.getElementById('register-page');
+        const homePage = document.getElementById('home-page');
+        const createPage = document.getElementById('create-page');
+        const profilePage = document.getElementById('profile-page');
+        const otherProfilePage = document.getElementById('other-profile-page');
+        const settingsPage = document.getElementById('settings-page');
+        const editProfilePage = document.getElementById('edit-profile-page');
+        const privacyPage = document.getElementById('privacy-page');
+        const languagePage = document.getElementById('language-page');
+        const helpPage = document.getElementById('help-page');
+        const aboutPage = document.getElementById('about-page');
+        const notificationsPage = document.getElementById('notifications-page');
+        const searchPage = document.getElementById('search-page');
+        
+        const topBar = document.getElementById('top-bar');
+        const bottomBar = document.getElementById('bottom-bar');
+        
+        // عناصر تسجيل الدخول
+        const loginEmail = document.getElementById('login-email');
+        const loginPassword = document.getElementById('login-password');
+        const loginBtn = document.getElementById('login-btn');
+        const loginError = document.getElementById('login-error');
+        
+        // عناصر إنشاء حساب
+        const registerName = document.getElementById('register-name');
+        const registerEmail = document.getElementById('register-email');
+        const registerPassword = document.getElementById('register-password');
+        const registerConfirm = document.getElementById('register-confirm');
+        const registerBtn = document.getElementById('register-btn');
+        const registerError = document.getElementById('register-error');
+        
+        // رفع الصور
+        const avatarInput = document.getElementById('avatar-input');
+        const avatarPreview = document.getElementById('avatar-preview');
+        
+        // عناصر النشر
+        const postText = document.getElementById('post-text');
+        const imageInput = document.getElementById('image-input');
+        const videoInput = document.getElementById('video-input');
+        const addImageBtn = document.getElementById('add-image');
+        const addVideoBtn = document.getElementById('add-video');
+        const publishBtn = document.getElementById('publish-btn');
+        
+        const imagePreview = document.getElementById('image-preview');
+        const videoPreview = document.getElementById('video-preview');
+        const previewImage = document.getElementById('preview-image');
+        const previewVideo = document.getElementById('preview-video');
+        
+        // مشغل الفيديو الجديد
+        const youtubePlayer = document.getElementById('youtube-player');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const volumeBtn = document.getElementById('volume-btn');
+        const volumeSlider = document.querySelector('.volume-slider');
+        const volumeLevel = document.querySelector('.volume-level');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const progressBar = document.querySelector('.progress-bar');
+        const progressFill = document.querySelector('.progress-fill');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        
+        // خيارات النشر
+        const postOptionsContainer = document.getElementById('post-options-container');
+        const allowComments = document.getElementById('allow-comments');
+        
+        // شريط التقدم للرفع
+        const uploadProgressContainer = document.getElementById('upload-progress-container');
+        const uploadProgressFill = document.getElementById('upload-progress-fill');
+        const uploadProgressText = document.getElementById('upload-progress-text');
+        
+        // عناصر الملف الشخصي
+        const profileName = document.getElementById('profile-name');
+        const profileAvatarImg = document.getElementById('profile-avatar-img');
+        const profileBio = document.getElementById('profile-bio');
+        const profilePostsCount = document.getElementById('profile-posts-count');
+        const profileFollowersCount = document.getElementById('profile-followers-count');
+        const profileLikesCount = document.getElementById('profile-likes-count');
+        const profilePosts = document.getElementById('profile-posts');
+        const profileEmpty = document.getElementById('profile-empty');
+        const settingsBtnTop = document.getElementById('settings-btn-top');
+        
+        // عناصر الملف الشخصي للآخرين
+        const otherProfileName = document.getElementById('other-profile-name');
+        const otherProfileAvatarImg = document.getElementById('other-profile-avatar-img');
+        const otherProfileBio = document.getElementById('other-profile-bio');
+        const otherProfilePostsCount = document.getElementById('other-profile-posts-count');
+        const otherProfileFollowersCount = document.getElementById('other-profile-followers-count');
+        const otherProfileLikesCount = document.getElementById('other-profile-likes-count');
+        const otherProfilePosts = document.getElementById('other-profile-posts');
+        const otherProfileEmpty = document.getElementById('other-profile-empty');
+        const otherProfileSubscribeBtn = document.getElementById('other-profile-subscribe-btn');
+        
+        // عناصر الإعدادات
+        const editProfileBtn = document.getElementById('edit-profile-btn');
+        const privacyBtn = document.getElementById('privacy-btn');
+        const languageBtn = document.getElementById('language-btn');
+        const helpBtn = document.getElementById('help-btn');
+        const aboutBtn = document.getElementById('about-btn');
+        const logoutSettingsBtn = document.getElementById('logout-settings-btn');
+        
+        // عناصر تعديل الملف الشخصي
+        const editAvatarInput = document.getElementById('edit-avatar-input');
+        const editAvatarPreview = document.getElementById('edit-avatar-preview');
+        const editName = document.getElementById('edit-name');
+        const editBio = document.getElementById('edit-bio');
+        const editBioCount = document.getElementById('edit-bio-count');
+        const saveProfileBtn = document.getElementById('save-profile-btn');
+        
+        // الحاوية الرئيسية للمنشورات
+        const postsContainer = document.getElementById('posts-container');
+        const homeEmpty = document.getElementById('home-empty');
+        
+        // البحث
+        const searchInput = document.getElementById('search-input');
+        const searchResults = document.getElementById('search-results');
+        const searchEmpty = document.getElementById('search-empty');
+        
+        // الإشعارات
+        const notificationsContainer = document.getElementById('notifications-container');
+        const notificationsEmpty = document.getElementById('notifications-empty');
+        
+        // نافذة تأكيد تسجيل الخروج
+        const logoutConfirm = document.getElementById('logout-confirm');
+        const confirmLogout = document.getElementById('confirm-logout');
+        const cancelLogout = document.getElementById('cancel-logout');
+
+        // نافذة تأكيد حذف المنشور
+        const deletePostConfirm = document.getElementById('delete-post-confirm');
+        const confirmDeletePost = document.getElementById('confirm-delete-post');
+        const cancelDeletePost = document.getElementById('cancel-delete-post');
+
+        // نافذة تعديل المنشور
+        const editPostModal = document.getElementById('edit-post-modal');
+        const editPostText = document.getElementById('edit-post-text');
+        const confirmEditPost = document.getElementById('confirm-edit-post');
+        const cancelEditPost = document.getElementById('cancel-edit-post');
+        
+        // نافذة عرض الوسائط
+        const mediaModal = document.getElementById('media-modal');
+        const mediaModalBody = document.getElementById('media-modal-body');
+        const mediaModalClose = document.getElementById('media-modal-close');
+        const viewsCount = document.getElementById('views-count');
+
+        // محرر الصورة
+        const imageEditor = document.getElementById('image-editor');
+        const editorPreview = document.getElementById('editor-preview');
+        const saveCrop = document.getElementById('save-crop');
+        const cancelCrop = document.getElementById('cancel-crop');
+
+        // نافذة معاينة إحصائيات المنشور
+        const postStatsPreview = document.getElementById('post-stats-preview');
+        const statsLikes = document.getElementById('stats-likes');
+        const statsComments = document.getElementById('stats-comments');
+        const statsViews = document.getElementById('stats-views');
+        const closeStatsPreview = document.getElementById('close-stats-preview');
+
+        // واجهة التعليقات المنبثقة
+        const commentsModal = document.getElementById('comments-modal');
+        const commentsModalContent = document.getElementById('comments-modal-content');
+        const commentsModalClose = document.getElementById('comments-modal-close');
+        const commentsTextInput = document.getElementById('comments-text-input');
+        const commentsSendBtn = document.getElementById('comments-send-btn');
+
+        // شريط التقدم للنشر
+        const publishingProgress = document.getElementById('publishing-progress');
+        const publishingProgressFill = document.getElementById('publishing-progress-fill');
+        const publishingProgressText = document.getElementById('publishing-progress-text');
+        const publishingSuccess = document.getElementById('publishing-success');
+        
+        // تحديث النصوص بناءً على اللغة الحالية
+        function updateLanguageTexts() {
+            const lang = currentLanguage;
+            const texts = translations[lang];
+            
+            // تحديث جميع النصوص
+            for (const [key, value] of Object.entries(texts)) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = value;
+                }
+            }
+            
+            // تحديث اتجاه النص
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.body.style.textAlign = lang === 'ar' ? 'right' : 'left';
+            
+            // تحديث اسم التطبيق
+            document.getElementById('app-name').textContent = 'KLOKTOK';
+        }
+        
+        // تغيير اللغة
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateLanguageTexts();
+            
+            // تحديث علامات الاختيار في قائمة اللغات
+            document.querySelectorAll('.language-option').forEach(option => {
+                const icon = option.querySelector('i');
+                if (option.getAttribute('data-lang') === lang) {
+                    icon.style.display = 'inline-block';
+                } else {
+                    icon.style.display = 'none';
+                }
+            });
+            
+            // حفظ اللغة في التخزين المحلي
+            localStorage.setItem('kloktok-language', lang);
+        }
+        
+        // تحميل اللغة المحفوظة
+        function loadSavedLanguage() {
+            const savedLang = localStorage.getItem('kloktok-language');
+            if (savedLang) {
+                changeLanguage(savedLang);
+            }
+        }
+        
+        // تهيئة مشغل الفيديو
+        function initVideoPlayer(videoElement) {
+            currentVideo = videoElement;
+            
+            // تحديث وقت الفيديو
+            videoElement.addEventListener('timeupdate', function() {
+                const currentTime = videoElement.currentTime;
+                const duration = videoElement.duration;
+                
+                // تحديث شريط التقدم
+                const progress = (currentTime / duration) * 100;
+                progressFill.style.width = `${progress}%`;
+                
+                // تحديث الوقت
+                currentTimeEl.textContent = formatTime(currentTime);
+                durationEl.textContent = formatTime(duration);
+            });
+            
+            // تحديث حالة التشغيل
+            videoElement.addEventListener('play', function() {
+                isPlaying = true;
+                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            });
+            
+            videoElement.addEventListener('pause', function() {
+                isPlaying = false;
+                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            });
+            
+            // النقر على شريط التقدم
+            progressBar.addEventListener('click', function(e) {
+                const rect = progressBar.getBoundingClientRect();
+                const percent = (e.clientX - rect.left) / rect.width;
+                videoElement.currentTime = percent * videoElement.duration;
+            });
+            
+            // التحكم في الصوت
+            volumeSlider.addEventListener('click', function(e) {
+                const rect = volumeSlider.getBoundingClientRect();
+                const percent = (e.clientX - rect.left) / rect.width;
+                currentVolume = Math.max(0, Math.min(1, percent));
+                videoElement.volume = currentVolume;
+                volumeLevel.style.width = `${currentVolume * 100}%`;
+                updateVolumeIcon();
+            });
+            
+            // زر التشغيل/الإيقاف
+            playPauseBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    videoElement.pause();
+                } else {
+                    videoElement.play();
+                }
+            });
+            
+            // زر الصوت
+            volumeBtn.addEventListener('click', function() {
+                if (currentVolume > 0) {
+                    currentVolume = 0;
+                } else {
+                    currentVolume = 1;
+                }
+                videoElement.volume = currentVolume;
+                volumeLevel.style.width = `${currentVolume * 100}%`;
+                updateVolumeIcon();
+            });
+            
+            // زر ملء الشاشة
+            fullscreenBtn.addEventListener('click', function() {
+                if (videoElement.requestFullscreen) {
+                    videoElement.requestFullscreen();
+                } else if (videoElement.webkitRequestFullscreen) {
+                    videoElement.webkitRequestFullscreen();
+                } else if (videoElement.mozRequestFullScreen) {
+                    videoElement.mozRequestFullScreen();
+                }
+            });
+        }
+        
+        // تحديث أيقونة الصوت
+        function updateVolumeIcon() {
+            if (currentVolume === 0) {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else if (currentVolume < 0.5) {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-down"></i>';
+            } else {
+                volumeBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }
+        }
+        
+        // تنسيق الوقت
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // التنقل بين صفحات التسجيل
+        document.getElementById('go-to-register').addEventListener('click', function() {
+            loginPage.classList.remove('active');
+            registerPage.classList.add('active');
+            loginError.textContent = '';
+        });
+        
+        document.getElementById('go-to-login').addEventListener('click', function() {
+            registerPage.classList.remove('active');
+            loginPage.classList.add('active');
+            registerError.textContent = '';
+        });
+        
+        // زر الإعدادات في الأعلى
+        settingsBtnTop.addEventListener('click', function() {
+            showPage('settings-page');
+        });
+        
+        // زر اللغة في الإعدادات
+        languageBtn.addEventListener('click', function() {
+            showPage('language-page');
+        });
+        
+        // اختيار لغة
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const lang = this.getAttribute('data-lang');
+                changeLanguage(lang);
+                showPage('settings-page');
+            });
+        });
+        
+        // رفع صورة الملف الشخصي
+        avatarPreview.addEventListener('click', function() {
+            avatarInput.click();
+        });
+        
+        avatarInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // عرض محرر الصورة
+                    editorPreview.src = e.target.result;
+                    imageEditor.style.display = 'flex';
+                    
+                    // حفظ الصورة المؤقتة
+                    sessionStorage.setItem('tempAvatar', e.target.result);
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+        
+        // حفظ الصورة بعد التعديل
+        saveCrop.addEventListener('click', function() {
+            const tempAvatar = sessionStorage.getItem('tempAvatar');
+            if (tempAvatar) {
+                avatarPreview.innerHTML = `<img src="${tempAvatar}" alt="صورة الملف الشخصي">`;
+                sessionStorage.removeItem('tempAvatar');
+            }
+            imageEditor.style.display = 'none';
+        });
+        
+        // إلغاء تعديل الصورة
+        cancelCrop.addEventListener('click', function() {
+            sessionStorage.removeItem('tempAvatar');
+            imageEditor.style.display = 'none';
+        });
+        
+        // رفع صورة المنشور
+        addImageBtn.addEventListener('click', function() {
+            imageInput.click();
+        });
+        
+        imageInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const reader = new FileReader();
+                
+                // إظهار شريط التقدم للرفع
+                uploadProgressContainer.style.display = 'block';
+                uploadProgressFill.style.width = '0%';
+                uploadProgressText.textContent = currentLanguage === 'ar' ? 'جاري رفع الصورة...' : 'Uploading image...';
+                
+                // محاكاة عملية الرفع
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    uploadProgressFill.style.width = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                        uploadProgressText.textContent = currentLanguage === 'ar' ? 'تم رفع الصورة بنجاح!' : 'Image uploaded successfully!';
+                        
+                        setTimeout(() => {
+                            uploadProgressContainer.style.display = 'none';
+                            
+                            reader.onload = function(e) {
+                                previewImage.src = e.target.result;
+                                imagePreview.style.display = 'block';
+                                selectedImage = e.target.result;
+                                
+                                // إظهار خيارات النشر
+                                postOptionsContainer.style.display = 'block';
+                                
+                                // إخفاء معاينة الفيديو
+                                youtubePlayer.style.display = 'none';
+                                selectedVideo = null;
+                            }
+                            
+                            reader.readAsDataURL(file);
+                        }, 500);
+                    }
+                }, 100);
+            }
+        });
+        
+        // رفع فيديو المنشور
+        addVideoBtn.addEventListener('click', function() {
+            videoInput.click();
+        });
+        
+        videoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                
+                // إظهار شريط التقدم للرفع
+                uploadProgressContainer.style.display = 'block';
+                uploadProgressFill.style.width = '0%';
+                uploadProgressText.textContent = currentLanguage === 'ar' ? 'جاري رفع الفيديو...' : 'Uploading video...';
+                
+                // محاكاة عملية الرفع
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 2; // أبطأ قليلاً للفيديو
+                    uploadProgressFill.style.width = `${progress}%`;
+                    
+                    if (progress >= 100) {
+                        clearInterval(progressInterval);
+                        uploadProgressText.textContent = currentLanguage === 'ar' ? 'تم رفع الفيديو بنجاح!' : 'Video uploaded successfully!';
+                        
+                        setTimeout(() => {
+                            uploadProgressContainer.style.display = 'none';
+                            
+                            const url = URL.createObjectURL(file);
+                            previewVideo.src = url;
+                            youtubePlayer.style.display = 'block';
+                            selectedVideo = url;
+                            
+                            // تهيئة مشغل الفيديو
+                            initVideoPlayer(previewVideo);
+                            
+                            // إظهار خيارات النشر
+                            postOptionsContainer.style.display = 'block';
+                            
+                            // إخفاء معاينة الصورة
+                            imagePreview.style.display = 'none';
+                            selectedImage = null;
+                        }, 500);
+                    }
+                }, 100);
+            }
+        });
+        
+        // نشر منشور جديد
+        publishBtn.addEventListener('click', function() {
+            const text = postText.value.trim();
+            
+            if (!text && !selectedImage && !selectedVideo) {
+                alert(currentLanguage === 'ar' ? 'يرجى إضافة نص أو صورة أو فيديو للمنشور' : 'Please add text, image or video to the post');
+                return;
+            }
+            
+            // إظهار شريط التقدم للنشر
+            publishingProgress.style.display = 'flex';
+            publishingProgressFill.style.width = '0%';
+            publishingProgressText.textContent = currentLanguage === 'ar' ? 'جاري النشر...' : 'Publishing...';
+            publishingSuccess.style.display = 'none';
+            
+            let progress = 0;
+            const progressInterval = setInterval(function() {
+                progress += 5;
+                publishingProgressFill.style.width = `${progress}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    publishingProgressText.textContent = currentLanguage === 'ar' ? 'جاري المعالجة...' : 'Processing...';
+                    
+                    setTimeout(function() {
+                        publishingSuccess.style.display = 'block';
+                        publishingProgressText.style.display = 'none';
+                        
+                        // إنشاء المنشور
+                        const newPost = {
+                            id: Date.now(),
+                            user: currentUser.name,
+                            avatar: currentUser.avatar,
+                            text: text,
+                            image: selectedImage,
+                            video: selectedVideo,
+                            time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                            likes: 0,
+                            liked: false,
+                            likedBy: [],
+                            comments: [],
+                            views: 0,
+                            allowComments: allowComments.checked,
+                            viewedBy: [] // لتتبع المستخدمين الذين شاهدوا المنشور
+                        };
+                        
+                        // إضافة المنشور إلى الصفحة الرئيسية
+                        allPosts.unshift(newPost);
+                        
+                        // إضافة المنشور إلى صفحة الحساب
+                        userPosts.unshift(newPost);
+                        
+                        currentUser.posts++;
+                        
+                        // إرسال إشعار للمشتركين (باستثناء المستخدم الحالي)
+                        if (subscriptions.length > 0) {
+                            subscriptions.forEach(sub => {
+                                // لا ترسل إشعار للمستخدم الحالي
+                                if (sub !== currentUser.email) {
+                                    const user = registeredUsers.find(u => u.email === sub);
+                                    if (user) {
+                                        const notification = {
+                                            id: Date.now(),
+                                            type: 'new_post',
+                                            user: currentUser.name,
+                                            message: currentLanguage === 'ar' ? 
+                                                `${currentUser.name} نشر منشورًا جديدًا` : 
+                                                `${currentUser.name} posted a new post`,
+                                            time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                                            read: false
+                                        };
+                                        
+                                        if (!user.notifications) user.notifications = [];
+                                        user.notifications.unshift(notification);
+                                    }
+                                }
+                            });
+                        }
+                        
+                        // إعادة تعيين النموذج
+                        postText.value = '';
+                        imagePreview.style.display = 'none';
+                        youtubePlayer.style.display = 'none';
+                        postOptionsContainer.style.display = 'none';
+                        selectedImage = null;
+                        selectedVideo = null;
+                        
+                        // تحديث واجهة المستخدم
+                        updateProfileData();
+                        displayPosts();
+                        displayProfilePosts();
+                        
+                        // الانتقال إلى الصفحة الرئيسية بعد ثانية
+                        setTimeout(function() {
+                            publishingProgress.style.display = 'none';
+                            publishingProgressFill.style.width = '0%';
+                            publishingProgressText.style.display = 'block';
+                            publishingProgressText.textContent = currentLanguage === 'ar' ? 'جاري النشر...' : 'Publishing...';
+                            showPage('home-page');
+                            
+                            // تحديث الشريط السفلي
+                            document.querySelectorAll('.nav-item').forEach(nav => {
+                                nav.classList.remove('active');
+                            });
+                            document.querySelector('[data-page="home-page"]').classList.add('active');
+                        }, 1500);
+                    }, 500);
+                }
+            }, 100);
+        });
+        
+        // تسجيل الدخول
+        loginBtn.addEventListener('click', function() {
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value.trim();
+            
+            if (!email || !password) {
+                loginError.textContent = currentLanguage === 'ar' ? 'يرجى ملء جميع الحقول' : 'Please fill all fields';
+                return;
+            }
+            
+            // التحقق من وجود المستخدم
+            const user = registeredUsers.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                loginError.textContent = currentLanguage === 'ar' ? 
+                    'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى إنشاء حساب أولاً.' : 
+                    'Email or password is incorrect. Please create an account first.';
+                return;
+            }
+            
+            // تسجيل الدخول الناجح
+            currentUser = user;
+            isLoggedIn = true;
+            showAppInterface();
+            loginError.textContent = '';
+        });
+        
+        // إنشاء حساب
+        registerBtn.addEventListener('click', function() {
+            const name = registerName.value.trim();
+            const email = registerEmail.value.trim();
+            const password = registerPassword.value.trim();
+            const confirm = registerConfirm.value.trim();
+            
+            if (!name || !email || !password || !confirm) {
+                registerError.textContent = currentLanguage === 'ar' ? 'يرجى ملء جميع الحقول' : 'Please fill all fields';
+                return;
+            }
+            
+            if (password !== confirm) {
+                registerError.textContent = currentLanguage === 'ar' ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
+                return;
+            }
+            
+            if (password.length < 6) {
+                registerError.textContent = currentLanguage === 'ar' ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' : 'Password must be at least 6 characters';
+                return;
+            }
+            
+            // التحقق من عدم وجود حساب بنفس البريد الإلكتروني
+            if (registeredUsers.find(u => u.email === email)) {
+                registerError.textContent = currentLanguage === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل' : 'This email is already registered';
+                return;
+            }
+            
+            // الحصول على صورة الملف الشخصي
+            let avatar = '';
+            const avatarImg = avatarPreview.querySelector('img');
+            if (avatarImg) {
+                avatar = avatarImg.src;
+            }
+            
+            // إنشاء حساب جديد
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                avatar: avatar,
+                bio: '',
+                posts: 0,
+                followers: 0,
+                likes: 0,
+                notifications: []
+            };
+            
+            registeredUsers.push(newUser);
+            currentUser = newUser;
+            isLoggedIn = true;
+            showAppInterface();
+            registerError.textContent = '';
+        });
+        
+        // تأكيد تسجيل الخروج
+        logoutSettingsBtn.addEventListener('click', function() {
+            logoutConfirm.style.display = 'flex';
+        });
+        
+        confirmLogout.addEventListener('click', function() {
+            currentUser = null;
+            isLoggedIn = false;
+            allPosts = [];
+            userPosts = [];
+            showLoginInterface();
+            logoutConfirm.style.display = 'none';
+        });
+        
+        cancelLogout.addEventListener('click', function() {
+            logoutConfirm.style.display = 'none';
+        });
+
+        // تأكيد حذف المنشور
+        confirmDeletePost.addEventListener('click', function() {
+            if (currentDeletingPostId) {
+                deletePost(currentDeletingPostId);
+                currentDeletingPostId = null;
+            }
+            deletePostConfirm.style.display = 'none';
+        });
+
+        cancelDeletePost.addEventListener('click', function() {
+            currentDeletingPostId = null;
+            deletePostConfirm.style.display = 'none';
+        });
+
+        // تأكيد تعديل المنشور
+        confirmEditPost.addEventListener('click', function() {
+            if (currentEditingPostId && editPostText.value.trim()) {
+                updatePost(currentEditingPostId, editPostText.value.trim());
+                currentEditingPostId = null;
+            }
+            editPostModal.style.display = 'none';
+        });
+
+        cancelEditPost.addEventListener('click', function() {
+            currentEditingPostId = null;
+            editPostModal.style.display = 'none';
+        });
+        
+        // الانتقال إلى صفحة تعديل الملف الشخصي
+        editProfileBtn.addEventListener('click', function() {
+            // تعبئة البيانات الحالية
+            editName.value = currentUser.name;
+            editBio.value = currentUser.bio || '';
+            updateWordCount(editBio.value);
+            
+            if (currentUser.avatar) {
+                editAvatarPreview.innerHTML = `<img src="${currentUser.avatar}" alt="صورة الملف الشخصي">`;
+            } else {
+                editAvatarPreview.innerHTML = '<i class="fas fa-user"></i>';
+            }
+            
+            showPage('edit-profile-page');
+        });
+        
+        // الانتقال إلى صفحة الخصوصية
+        privacyBtn.addEventListener('click', function() {
+            showPage('privacy-page');
+        });
+        
+        // الانتقال إلى صفحة المساعدة
+        helpBtn.addEventListener('click', function() {
+            showPage('help-page');
+        });
+        
+        // الانتقال إلى صفحة حول التطبيق
+        aboutBtn.addEventListener('click', function() {
+            showPage('about-page');
+        });
+        
+        // رفع صورة الملف الشخصي في التعديل
+        editAvatarInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // عرض محرر الصورة
+                    editorPreview.src = e.target.result;
+                    imageEditor.style.display = 'flex';
+                    
+                    // حفظ الصورة المؤقتة
+                    sessionStorage.setItem('tempEditAvatar', e.target.result);
+                }
+                
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+
+        // حفظ الصورة بعد التعديل (للملف الشخصي)
+        saveCrop.addEventListener('click', function() {
+            const tempEditAvatar = sessionStorage.getItem('tempEditAvatar');
+            if (tempEditAvatar) {
+                editAvatarPreview.innerHTML = `<img src="${tempEditAvatar}" alt="صورة الملف الشخصي">`;
+                sessionStorage.removeItem('tempEditAvatar');
+            }
+            imageEditor.style.display = 'none';
+        });
+        
+        // تحديث عداد الكلمات
+        function updateWordCount(text) {
+            const words = text.trim().split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            editBioCount.textContent = `${wordCount}/6 ${currentLanguage === 'ar' ? 'كلمات' : 'words'}`;
+            
+            if (wordCount > 6) {
+                editBioCount.classList.add('warning');
+            } else {
+                editBioCount.classList.remove('warning');
+            }
+        }
+        
+        // استمع لتغييرات النص في النبذة
+        editBio.addEventListener('input', function() {
+            updateWordCount(this.value);
+        });
+        
+        // حفظ التغييرات في الملف الشخصي
+        saveProfileBtn.addEventListener('click', function() {
+            const name = editName.value.trim();
+            const bio = editBio.value.trim();
+            
+            if (!name) {
+                alert(currentLanguage === 'ar' ? 'يرجى إدخال الاسم' : 'Please enter name');
+                return;
+            }
+            
+            // التحقق من عدد الكلمات في النبذة
+            const words = bio.split(/\s+/).filter(word => word.length > 0);
+            if (words.length > 6) {
+                alert(currentLanguage === 'ar' ? 'الحد الأقصى للكلمات في النبذة هو 6 كلمات' : 'Maximum 6 words in bio');
+                return;
+            }
+            
+            // تحديث بيانات المستخدم
+            currentUser.name = name;
+            currentUser.bio = bio;
+            
+            // تحديث صورة الملف الشخصي
+            const editAvatarImg = editAvatarPreview.querySelector('img');
+            if (editAvatarImg) {
+                currentUser.avatar = editAvatarImg.src;
+            }
+            
+            // تحديث واجهة المستخدم
+            updateProfileData();
+            
+            // العودة إلى صفحة الحساب
+            showPage('profile-page');
+        });
+        
+        // البحث
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            
+            if (query.length === 0) {
+                searchResults.innerHTML = '';
+                searchEmpty.style.display = 'block';
+                return;
+            }
+            
+            searchEmpty.style.display = 'none';
+            
+            // البحث حسب الفئة المحددة
+            if (currentSearchCategory === 'people') {
+                // البحث عن المستخدمين فقط
+                const results = registeredUsers.filter(user => 
+                    user.name.toLowerCase().includes(query.toLowerCase())
+                );
+                displaySearchResults(results);
+            } else if (currentSearchCategory === 'posts') {
+                // البحث عن المنشورات فقط
+                const results = allPosts.filter(post => 
+                    post.text.toLowerCase().includes(query.toLowerCase())
+                );
+                displaySearchPosts(results);
+            } else {
+                // البحث في الكل (المستخدمين والمنشورات)
+                const userResults = registeredUsers.filter(user => 
+                    user.name.toLowerCase().includes(query.toLowerCase())
+                );
+                const postResults = allPosts.filter(post => 
+                    post.text.toLowerCase().includes(query.toLowerCase())
+                );
+                displaySearchResults(userResults, postResults);
+            }
+        });
+        
+        // تغيير فئة البحث
+        document.querySelectorAll('.search-category').forEach(category => {
+            category.addEventListener('click', function() {
+                // إزالة النشاط من جميع الفئات
+                document.querySelectorAll('.search-category').forEach(cat => {
+                    cat.classList.remove('active');
+                });
+                
+                // إضافة النشاط للفئة المحددة
+                this.classList.add('active');
+                
+                // تحديث فئة البحث الحالية
+                currentSearchCategory = this.getAttribute('data-category');
+                
+                // إعادة البحث إذا كان هناك نص في شريط البحث
+                const query = searchInput.value.trim();
+                if (query.length > 0) {
+                    searchInput.dispatchEvent(new Event('input'));
+                }
+            });
+        });
+        
+        // عرض نتائج البحث للمستخدمين
+        function displaySearchResults(users, posts = []) {
+            searchResults.innerHTML = '';
+            
+            if (users.length === 0 && posts.length === 0) {
+                searchResults.innerHTML = `<p style="text-align: center; padding: 20px; color: #888;">${currentLanguage === 'ar' ? 'لا توجد نتائج' : 'No results found'}</p>`;
+                return;
+            }
+            
+            // عرض المستخدمين
+            users.forEach(user => {
+                const isSubscribed = subscriptions.includes(user.email);
+                const isCurrentUser = user.email === currentUser.email;
+                
+                const userElement = document.createElement('div');
+                userElement.className = 'search-result-item';
+                
+                let avatarHTML = '';
+                if (user.avatar) {
+                    avatarHTML = `<img src="${user.avatar}" alt="صورة ${user.name}">`;
+                } else {
+                    avatarHTML = user.name.charAt(0);
+                }
+                
+                userElement.innerHTML = `
+                    <div class="search-result-avatar">
+                        ${avatarHTML}
+                    </div>
+                    <div class="search-result-info">
+                        <div class="search-result-name">${user.name}</div>
+                        <div class="search-result-details">${user.posts} ${currentLanguage === 'ar' ? 'منشور' : 'posts'} • ${user.followers} ${currentLanguage === 'ar' ? 'مشترك' : 'followers'}</div>
+                    </div>
+                    ${!isCurrentUser ? `
+                        <button class="${isSubscribed ? 'unsubscribe-btn' : 'subscribe-btn'}" data-email="${user.email}">
+                            ${isSubscribed ? (currentLanguage === 'ar' ? 'إلغاء المتابعة' : 'Unsubscribe') : (currentLanguage === 'ar' ? 'متابعة' : 'Subscribe')}
+                        </button>
+                        <button class="visit-profile-btn" data-user="${user.email}">${currentLanguage === 'ar' ? 'زيارة الملف' : 'Visit Profile'}</button>
+                    ` : ''}
+                `;
+                
+                searchResults.appendChild(userElement);
+            });
+            
+            // عرض المنشورات
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'search-post-result';
+                
+                let mediaHTML = '';
+                if (post.image) {
+                    mediaHTML = `
+                        <div class="search-post-media">
+                            <img src="${post.image}" alt="صورة المنشور" onclick="showMedia(${post.id}, 'image')">
+                        </div>
+                    `;
+                } else if (post.video) {
+                    mediaHTML = `
+                        <div class="search-post-media">
+                            <div class="youtube-style-player">
+                                <video src="${post.video}" controls></video>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                postElement.innerHTML = `
+                    <div class="search-post-content">
+                        <div class="post-user-info">
+                            <div class="post-avatar">
+                                ${post.avatar ? `<img src="${post.avatar}" alt="صورة ${post.user}">` : post.user.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="post-user">${post.user}</div>
+                                <div class="post-time">${post.time}</div>
+                            </div>
+                        </div>
+                        <p>${post.text}</p>
+                        ${mediaHTML}
+                        <div class="search-post-stats">
+                            <div class="search-post-stat">
+                                <i class="fas fa-heart"></i>
+                                <span>${post.likes}</span>
+                            </div>
+                            <div class="search-post-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </div>
+                            <div class="search-post-stat">
+                                <i class="fas fa-share"></i>
+                                <span>0</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                searchResults.appendChild(postElement);
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار المتابعة
+            document.querySelectorAll('.subscribe-btn, .unsubscribe-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const userEmail = this.getAttribute('data-email');
+                    toggleSubscription(userEmail);
+                });
+            });
+
+            // إضافة مستمعي الأحداث لأزرار زيارة الملف الشخصي
+            document.querySelectorAll('.visit-profile-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const userEmail = this.getAttribute('data-user');
+                    visitUserProfile(userEmail);
+                });
+            });
+        }
+        
+        // عرض نتائج البحث للمنشورات فقط
+        function displaySearchPosts(posts) {
+            searchResults.innerHTML = '';
+            
+            if (posts.length === 0) {
+                searchResults.innerHTML = `<p style="text-align: center; padding: 20px; color: #888;">${currentLanguage === 'ar' ? 'لا توجد نتائج' : 'No results found'}</p>`;
+                return;
+            }
+            
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'search-post-result';
+                
+                let mediaHTML = '';
+                if (post.image) {
+                    mediaHTML = `
+                        <div class="search-post-media">
+                            <img src="${post.image}" alt="صورة المنشور" onclick="showMedia(${post.id}, 'image')">
+                        </div>
+                    `;
+                } else if (post.video) {
+                    mediaHTML = `
+                        <div class="search-post-media">
+                            <div class="youtube-style-player">
+                                <video src="${post.video}" controls></video>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                postElement.innerHTML = `
+                    <div class="search-post-content">
+                        <div class="post-user-info">
+                            <div class="post-avatar">
+                                ${post.avatar ? `<img src="${post.avatar}" alt="صورة ${post.user}">` : post.user.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="post-user">${post.user}</div>
+                                <div class="post-time">${post.time}</div>
+                            </div>
+                        </div>
+                        <p>${post.text}</p>
+                        ${mediaHTML}
+                        <div class="search-post-stats">
+                            <div class="search-post-stat">
+                                <i class="fas fa-heart"></i>
+                                <span>${post.likes}</span>
+                            </div>
+                            <div class="search-post-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </div>
+                            <div class="search-post-stat">
+                                <i class="fas fa-share"></i>
+                                <span>0</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                searchResults.appendChild(postElement);
+            });
+        }
+        
+        // تبديل حالة المتابعة
+        function toggleSubscription(userEmail) {
+            const index = subscriptions.indexOf(userEmail);
+            
+            if (index === -1) {
+                // متابعة
+                subscriptions.push(userEmail);
+                
+                const user = registeredUsers.find(u => u.email === userEmail);
+                if (user) {
+                    user.followers++;
+                    
+                    // إضافة إشعار للمستخدم (فقط إذا لم يكن المستخدم الحالي)
+                    if (userEmail !== currentUser.email) {
+                        const notification = {
+                            id: Date.now(),
+                            type: 'new_follower',
+                            user: currentUser.name,
+                            message: currentLanguage === 'ar' ? 
+                                `${currentUser.name} قام بمتابعتك` : 
+                                `${currentUser.name} followed you`,
+                            time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                            read: false
+                        };
+                        
+                        if (!user.notifications) user.notifications = [];
+                        user.notifications.unshift(notification);
+                    }
+                }
+            } else {
+                // إلغاء المتابعة
+                subscriptions.splice(index, 1);
+                
+                const user = registeredUsers.find(u => u.email === userEmail);
+                if (user) {
+                    user.followers = Math.max(0, user.followers - 1);
+                }
+            }
+            
+            // تحديث واجهة البحث
+            const query = searchInput.value.trim();
+            if (query.length > 0) {
+                searchInput.dispatchEvent(new Event('input'));
+            }
+            
+            // تحديث البيانات في صفحة الملف الشخصي
+            updateProfileData();
+        }
+
+        // زيارة الملف الشخصي للمستخدم
+        function visitUserProfile(userEmail) {
+            const user = registeredUsers.find(u => u.email === userEmail);
+            if (user) {
+                // تحديث بيانات الملف الشخصي
+                otherProfileName.textContent = user.name;
+                otherProfileBio.textContent = user.bio || '';
+                otherProfilePostsCount.textContent = user.posts;
+                otherProfileFollowersCount.textContent = user.followers;
+                otherProfileLikesCount.textContent = user.likes || 0;
+                
+                if (user.avatar) {
+                    otherProfileAvatarImg.src = user.avatar;
+                } else {
+                    otherProfileAvatarImg.src = '';
+                    otherProfileAvatarImg.alt = 'صورة الملف الشخصي';
+                }
+                
+                // تحديث زر الاشتراك
+                const isSubscribed = subscriptions.includes(user.email);
+                const isCurrentUser = user.email === currentUser.email;
+                
+                if (isCurrentUser) {
+                    otherProfileSubscribeBtn.style.display = 'none';
+                } else {
+                    otherProfileSubscribeBtn.style.display = 'inline-block';
+                    otherProfileSubscribeBtn.textContent = isSubscribed ? 
+                        (currentLanguage === 'ar' ? 'إلغاء المتابعة' : 'Unsubscribe') : 
+                        (currentLanguage === 'ar' ? 'اشتراك' : 'Subscribe');
+                    otherProfileSubscribeBtn.className = isSubscribed ? 'unsubscribe-btn' : 'subscribe-btn';
+                    otherProfileSubscribeBtn.onclick = function() {
+                        toggleSubscription(user.email);
+                        visitUserProfile(user.email); // تحديث الصفحة
+                    };
+                }
+                
+                // عرض منشورات المستخدم
+                displayOtherProfilePosts(user.name);
+                
+                // الانتقال إلى صفحة الملف الشخصي
+                showPage('other-profile-page');
+            }
+        }
+
+        // عرض منشورات المستخدم الآخر
+        function displayOtherProfilePosts(userName) {
+            otherProfilePosts.innerHTML = '';
+            
+            const userPosts = allPosts.filter(post => post.user === userName);
+            
+            if (userPosts.length === 0) {
+                otherProfileEmpty.style.display = 'block';
+                return;
+            }
+            
+            otherProfileEmpty.style.display = 'none';
+            
+            userPosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'profile-post';
+                postElement.onclick = function() {
+                    // عند النقر على منشور في الملف الشخصي، الانتقال إلى الصفحة الرئيسية وعرض المنشور
+                    showPage('home-page');
+                    // هنا يمكن إضافة منطق للتمرير إلى المنشور المحدد
+                    setTimeout(() => {
+                        const postElement = document.querySelector(`[data-post="${post.id}"]`);
+                        if (postElement) {
+                            postElement.scrollIntoView({ behavior: 'smooth' });
+                            // إضافة تأثير تمييز للمنشور
+                            postElement.style.boxShadow = '0 0 0 2px #e53935';
+                            setTimeout(() => {
+                                postElement.style.boxShadow = '';
+                            }, 2000);
+                        }
+                    }, 100);
+                };
+                
+                let contentHTML = '';
+                if (post.image) {
+                    contentHTML = `<img src="${post.image}" alt="صورة المنشور">`;
+                } else if (post.video) {
+                    contentHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #000; color: white;"><i class="fas fa-play" style="font-size: 24px;"></i></div>`;
+                } else {
+                    contentHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #888;"><i class="fas fa-align-left"></i></div>`;
+                }
+                
+                postElement.innerHTML = `
+                    ${contentHTML}
+                    <div class="profile-post-overlay">
+                        <div class="profile-post-stats">
+                            <div class="profile-post-stat">
+                                <i class="fas fa-heart"></i>
+                                <span>${post.likes}</span>
+                            </div>
+                            <div class="profile-post-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                otherProfilePosts.appendChild(postElement);
+            });
+        }
+        
+        // عرض الإشعارات
+        function displayNotifications() {
+            notificationsContainer.innerHTML = '';
+            
+            if (!currentUser.notifications || currentUser.notifications.length === 0) {
+                notificationsEmpty.style.display = 'block';
+                return;
+            }
+            
+            notificationsEmpty.style.display = 'none';
+            
+            currentUser.notifications.forEach(notification => {
+                const notificationElement = document.createElement('div');
+                notificationElement.className = 'notification';
+                
+                notificationElement.innerHTML = `
+                    <div class="notification-avatar">
+                        ${notification.user.charAt(0)}
+                    </div>
+                    <div class="notification-content">
+                        <p>${notification.message}</p>
+                        <div class="notification-time">${notification.time}</div>
+                    </div>
+                `;
+                
+                notificationsContainer.appendChild(notificationElement);
+            });
+        }
+        
+        // الإعجاب بالمنشور
+        function likePost(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                if (!post.likedBy) post.likedBy = [];
+                
+                const userIndex = post.likedBy.indexOf(currentUser.name);
+                
+                if (userIndex === -1) {
+                    // إعجاب جديد
+                    post.likes++;
+                    post.liked = true;
+                    post.likedBy.push(currentUser.name);
+                    
+                    // تحديث إجمالي الإعجابات للمستخدم صاحب المنشور
+                    if (post.user !== currentUser.name) {
+                        const user = registeredUsers.find(u => u.name === post.user);
+                        if (user) {
+                            user.likes = (user.likes || 0) + 1;
+                            
+                            // إضافة إشعار للمستخدم
+                            const notification = {
+                                id: Date.now(),
+                                type: 'like',
+                                user: currentUser.name,
+                                message: currentLanguage === 'ar' ? 
+                                    `${currentUser.name} أعجب بمنشورك` : 
+                                    `${currentUser.name} liked your post`,
+                                time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                                read: false
+                            };
+                            
+                            if (!user.notifications) user.notifications = [];
+                            user.notifications.unshift(notification);
+                        }
+                    } else {
+                        // إذا كان المنشور للمستخدم الحالي، تحديث إعجاباته
+                        currentUser.likes = (currentUser.likes || 0) + 1;
+                    }
+                } else {
+                    // إلغاء الإعجاب
+                    post.likes--;
+                    post.liked = false;
+                    post.likedBy.splice(userIndex, 1);
+                    
+                    // تحديث إجمالي الإعجابات للمستخدم صاحب المنشور
+                    if (post.user !== currentUser.name) {
+                        const user = registeredUsers.find(u => u.name === post.user);
+                        if (user) {
+                            user.likes = Math.max(0, (user.likes || 0) - 1);
+                        }
+                    } else {
+                        // إذا كان المنشور للمستخدم الحالي، تحديث إعجاباته
+                        currentUser.likes = Math.max(0, (currentUser.likes || 0) - 1);
+                    }
+                }
+                
+                displayPosts();
+                updateProfileData();
+            }
+        }
+        
+        // الإعجاب بالتعليق
+        function likeComment(postId, commentId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                const comment = post.comments.find(c => c.id === commentId);
+                if (comment) {
+                    if (!comment.likes) comment.likes = 0;
+                    if (!comment.likedBy) comment.likedBy = [];
+                    
+                    const userIndex = comment.likedBy.indexOf(currentUser.name);
+                    
+                    if (userIndex === -1) {
+                        // إعجاب جديد
+                        comment.likes++;
+                        comment.likedBy.push(currentUser.name);
+                        
+                        // إضافة إشعار للمستخدم (إذا لم يكن التعليق للمستخدم الحالي)
+                        if (comment.user !== currentUser.name) {
+                            const user = registeredUsers.find(u => u.name === comment.user);
+                            if (user) {
+                                const notification = {
+                                    id: Date.now(),
+                                    type: 'comment_like',
+                                    user: currentUser.name,
+                                    message: currentLanguage === 'ar' ? 
+                                        `${currentUser.name} أعجب بتعليقك` : 
+                                        `${currentUser.name} liked your comment`,
+                                    time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                                    read: false
+                                };
+                                
+                                if (!user.notifications) user.notifications = [];
+                                user.notifications.unshift(notification);
+                            }
+                        }
+                    } else {
+                        // إلغاء الإعجاب
+                        comment.likes--;
+                        comment.likedBy.splice(userIndex, 1);
+                    }
+                    
+                    // تحديث عرض التعليقات
+                    openCommentsModal(postId);
+                }
+            }
+        }
+        
+        // إضافة تعليق
+        function addComment(postId, commentText) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post && commentText.trim() !== '' && post.allowComments) {
+                const newComment = {
+                    id: Date.now(),
+                    user: currentUser.name,
+                    avatar: currentUser.avatar,
+                    text: commentText,
+                    time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                    likes: 0,
+                    likedBy: []
+                };
+                
+                post.comments.push(newComment);
+                
+                // إضافة إشعار للمستخدم (إذا لم يكن المنشور للمستخدم الحالي)
+                if (post.user !== currentUser.name) {
+                    const user = registeredUsers.find(u => u.name === post.user);
+                    if (user) {
+                        const notification = {
+                            id: Date.now(),
+                            type: 'comment',
+                            user: currentUser.name,
+                            message: currentLanguage === 'ar' ? 
+                                `${currentUser.name} علق على منشورك` : 
+                                `${currentUser.name} commented on your post`,
+                            time: currentLanguage === 'ar' ? 'الآن' : 'Now',
+                            read: false
+                        };
+                        
+                        if (!user.notifications) user.notifications = [];
+                        user.notifications.unshift(notification);
+                    }
+                }
+                
+                // تحديث عرض التعليقات
+                openCommentsModal(postId);
+            }
+        }
+        
+        // تعديل التعليق
+        function editComment(postId, commentId, newText) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                const comment = post.comments.find(c => c.id === commentId);
+                if (comment && comment.user === currentUser.name) {
+                    comment.text = newText;
+                    openCommentsModal(postId);
+                }
+            }
+        }
+        
+        // حذف التعليق
+        function deleteComment(postId, commentId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                const commentIndex = post.comments.findIndex(c => c.id === commentId);
+                if (commentIndex !== -1 && post.comments[commentIndex].user === currentUser.name) {
+                    post.comments.splice(commentIndex, 1);
+                    openCommentsModal(postId);
+                }
+            }
+        }
+
+        // تعديل المنشور
+        function editPost(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post && post.user === currentUser.name) {
+                currentEditingPostId = postId;
+                editPostText.value = post.text;
+                editPostModal.style.display = 'flex';
+            }
+        }
+
+        // تحديث المنشور
+        function updatePost(postId, newText) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post && post.user === currentUser.name) {
+                post.text = newText;
+                displayPosts();
+                displayProfilePosts();
+            }
+        }
+
+        // حذف المنشور
+        function deletePost(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post && post.user === currentUser.name) {
+                // خصم الإعجابات من إجمالي إعجابات المستخدم
+                currentUser.likes = Math.max(0, (currentUser.likes || 0) - post.likes);
+                
+                const postIndex = allPosts.findIndex(p => p.id === postId);
+                if (postIndex !== -1) {
+                    allPosts.splice(postIndex, 1);
+                }
+                
+                const userPostIndex = userPosts.findIndex(p => p.id === postId);
+                if (userPostIndex !== -1) {
+                    userPosts.splice(userPostIndex, 1);
+                }
+                
+                currentUser.posts = Math.max(0, currentUser.posts - 1);
+                
+                displayPosts();
+                displayProfilePosts();
+                updateProfileData();
+            }
+        }
+
+        // فتح قائمة خيارات المنشور
+        function togglePostMenu(postId) {
+            const menu = document.getElementById(`post-menu-${postId}`);
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // طلب تعديل المنشور
+        function requestEditPost(postId) {
+            const menu = document.getElementById(`post-menu-${postId}`);
+            menu.style.display = 'none';
+            editPost(postId);
+        }
+
+        // طلب حذف المنشور
+        function requestDeletePost(postId) {
+            const menu = document.getElementById(`post-menu-${postId}`);
+            menu.style.display = 'none';
+            currentDeletingPostId = postId;
+            deletePostConfirm.style.display = 'flex';
+        }
+        
+        // مشاركة المنشور
+        function sharePost(postId) {
+            // زر المشاركة قيد التطوير
+            alert(currentLanguage === 'ar' ? 'ميزة المشاركة قيد التطوير' : 'Share feature is under development');
+        }
+        
+        // عرض الوسائط في نافذة منبثقة (مرة واحدة فقط للمستخدم)
+        function showMedia(postId, mediaType) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                // زيادة عدد المشاهدات فقط إذا لم يشاهد المستخدم من قبل
+                if (!post.viewedBy) post.viewedBy = [];
+                
+                if (!post.viewedBy.includes(currentUser.name)) {
+                    post.views++;
+                    post.viewedBy.push(currentUser.name);
+                }
+                
+                let mediaHTML = '';
+                if (mediaType === 'image' && post.image) {
+                    mediaHTML = `<img src="${post.image}" alt="صورة المنشور">`;
+                } else if (mediaType === 'video' && post.video) {
+                    mediaHTML = `
+                        <div class="youtube-style-player">
+                            <video src="${post.video}" controls autoplay></video>
+                            <div class="youtube-controls">
+                                <div class="progress-bar">
+                                    <div class="progress-fill">
+                                        <div class="progress-handle"></div>
+                                    </div>
+                                </div>
+                                <div class="control-buttons">
+                                    <div class="control-left">
+                                        <button class="control-btn large" id="modal-play-pause-btn">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <div class="volume-control">
+                                            <button class="control-btn" id="modal-volume-btn">
+                                                <i class="fas fa-volume-up"></i>
+                                            </button>
+                                            <div class="volume-slider">
+                                                <div class="volume-level"></div>
+                                            </div>
+                                        </div>
+                                        <div class="time-display">
+                                            <span id="modal-current-time">0:00</span> / <span id="modal-duration">0:00</span>
+                                        </div>
+                                    </div>
+                                    <div class="control-right">
+                                        <button class="control-btn fullscreen-btn" id="modal-fullscreen-btn">
+                                            <i class="fas fa-expand"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                mediaModalBody.innerHTML = mediaHTML;
+                viewsCount.textContent = post.views;
+                mediaModal.style.display = 'flex';
+                
+                // تهيئة مشغل الفيديو في النافذة المنبثقة
+                if (mediaType === 'video') {
+                    const modalVideo = mediaModalBody.querySelector('video');
+                    if (modalVideo) {
+                        initVideoPlayer(modalVideo);
+                    }
+                }
+            }
+        }
+        
+        // إغلاق نافذة الوسائط
+        mediaModalClose.addEventListener('click', function() {
+            mediaModal.style.display = 'none';
+            // إيقاف الفيديو عند الإغلاق
+            const video = mediaModalBody.querySelector('video');
+            if (video) {
+                video.pause();
+            }
+        });
+        
+        // إغلاق نافذة الوسائط عند النقر خارجها
+        mediaModal.addEventListener('click', function(e) {
+            if (e.target === mediaModal) {
+                mediaModal.style.display = 'none';
+                // إيقاف الفيديو عند الإغلاق
+                const video = mediaModalBody.querySelector('video');
+                if (video) {
+                    video.pause();
+                }
+            }
+        });
+
+        // إغلاق نافذة معاينة الإحصائيات
+        closeStatsPreview.addEventListener('click', function() {
+            postStatsPreview.style.display = 'none';
+        });
+
+        // إغلاق نافذة معاينة الإحصائيات عند النقر خارجها
+        postStatsPreview.addEventListener('click', function(e) {
+            if (e.target === postStatsPreview) {
+                postStatsPreview.style.display = 'none';
+            }
+        });
+
+        // فتح واجهة التعليقات المنبثقة
+        function openCommentsModal(postId) {
+            currentCommentsPostId = postId;
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                commentsModalContent.innerHTML = '';
+                
+                // عرض التعليقات
+                if (post.comments && post.comments.length > 0) {
+                    post.comments.forEach(comment => {
+                        const commentElement = document.createElement('div');
+                        commentElement.className = 'comment';
+                        
+                        let commentAvatar = '';
+                        if (comment.avatar) {
+                            commentAvatar = `<img src="${comment.avatar}" alt="صورة ${comment.user}">`;
+                        } else {
+                            commentAvatar = comment.user.charAt(0);
+                        }
+                        
+                        const isCommentLiked = comment.likedBy && comment.likedBy.includes(currentUser.name);
+                        const commentLikes = comment.likes || 0;
+                        
+                        // عرض المعجبين بالتعليق
+                        let likersHTML = '';
+                        if (comment.likedBy && comment.likedBy.length > 0) {
+                            // الحصول على معلومات المستخدمين المعجبين
+                            const likerUsers = comment.likedBy.map(likerName => 
+                                registeredUsers.find(u => u.name === likerName)
+                            ).filter(user => user !== undefined);
+                            
+                            // عرض أول 3 معجبين
+                            const displayLikers = likerUsers.slice(0, 3);
+                            likersHTML = `
+                                <div class="comment-likers">
+                                    <div class="comment-likers-avatars">
+                                        ${displayLikers.map(user => `
+                                            <div class="comment-liker-avatar">
+                                                ${user.avatar ? `<img src="${user.avatar}" alt="${user.name}">` : user.name.charAt(0)}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    ${commentLikes} ${currentLanguage === 'ar' ? 'إعجاب' : 'likes'}
+                                </div>
+                            `;
+                        }
+                        
+                        commentElement.innerHTML = `
+                            <div class="comment-avatar">
+                                ${commentAvatar}
+                            </div>
+                            <div class="comment-content">
+                                <div class="comment-user">${comment.user}</div>
+                                <div class="comment-text">${comment.text}</div>
+                                <div class="comment-like ${isCommentLiked ? 'liked' : ''}" onclick="likeComment(${postId}, ${comment.id})">
+                                    <i class="${isCommentLiked ? 'fas' : 'far'} fa-heart"></i>
+                                    <span>${commentLikes}</span>
+                                </div>
+                                ${likersHTML}
+                                <div class="comment-time">${comment.time}</div>
+                            </div>
+                        `;
+                        
+                        commentsModalContent.appendChild(commentElement);
+                    });
+                } else {
+                    commentsModalContent.innerHTML = `
+                        <div class="empty-state">
+                            <i class="far fa-comment"></i>
+                            <h3>لا توجد تعليقات</h3>
+                            <p>كن أول من يعلق على هذا المنشور</p>
+                        </div>
+                    `;
+                }
+                
+                commentsModal.style.display = 'flex';
+            }
+        }
+
+        // إغلاق واجهة التعليقات المنبثقة
+        commentsModalClose.addEventListener('click', function() {
+            commentsModal.style.display = 'none';
+            currentCommentsPostId = null;
+        });
+
+        // إرسال تعليق جديد
+        commentsSendBtn.addEventListener('click', function() {
+            const commentText = commentsTextInput.value.trim();
+            if (commentText && currentCommentsPostId) {
+                addComment(currentCommentsPostId, commentText);
+                commentsTextInput.value = '';
+            }
+        });
+
+        // إرسال تعليق عند الضغط على Enter
+        commentsTextInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                commentsSendBtn.click();
+            }
+        });
+        
+        // عرض واجهة التطبيق بعد تسجيل الدخول
+        function showAppInterface() {
+            // إخفاء صفحات التسجيل
+            loginPage.classList.remove('active');
+            registerPage.classList.remove('active');
+            
+            // إظهار الشريط العلوي والسفلي
+            topBar.classList.remove('hidden');
+            bottomBar.classList.remove('hidden');
+            
+            // تحديث بيانات المستخدم
+            updateProfileData();
+            
+            // عرض المنشورات
+            displayPosts();
+            displayProfilePosts();
+            
+            // عرض الإشعارات
+            displayNotifications();
+            
+            // الانتقال إلى الصفحة الرئيسية
+            showPage('home-page');
+        }
+        
+        // عرض واجهة تسجيل الدخول
+        function showLoginInterface() {
+            // إخفاء الشريط العلوي والسفلي
+            topBar.classList.add('hidden');
+            bottomBar.classList.add('hidden');
+            
+            // إظهار صفحة تسجيل الدخول
+            loginPage.classList.add('active');
+            registerPage.classList.remove('active');
+            
+            // إخفاء جميع صفحات التطبيق
+            document.querySelectorAll('.page').forEach(page => {
+                if (page.id !== 'login-page' && page.id !== 'register-page') {
+                    page.classList.remove('active');
+                }
+            });
+            
+            // مسح حقول التسجيل
+            loginEmail.value = '';
+            loginPassword.value = '';
+            registerName.value = '';
+            registerEmail.value = '';
+            registerPassword.value = '';
+            registerConfirm.value = '';
+            avatarPreview.innerHTML = '<i class="fas fa-user"></i>';
+            
+            // مسح رسائل الخطأ
+            loginError.textContent = '';
+            registerError.textContent = '';
+        }
+        
+        // تحديث بيانات الملف الشخصي
+        function updateProfileData() {
+            if (currentUser) {
+                profileName.textContent = currentUser.name;
+                profileBio.textContent = currentUser.bio || '';
+                
+                // تحديث الإحصائيات تحت الاسم
+                profilePostsCount.textContent = currentUser.posts;
+                profileFollowersCount.textContent = currentUser.followers;
+                profileLikesCount.textContent = currentUser.likes || 0;
+                
+                if (currentUser.avatar) {
+                    profileAvatarImg.src = currentUser.avatar;
+                } else {
+                    profileAvatarImg.src = '';
+                    profileAvatarImg.alt = 'صورة الملف الشخصي';
+                }
+            }
+        }
+        
+        // عرض المنشورات في الصفحة الرئيسية
+        function displayPosts() {
+            postsContainer.innerHTML = '';
+            
+            if (allPosts.length === 0) {
+                homeEmpty.style.display = 'block';
+                return;
+            }
+            
+            homeEmpty.style.display = 'none';
+            
+            allPosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.setAttribute('data-post', post.id);
+                
+                let mediaHTML = '';
+                let viewsHTML = '';
+                if (post.image) {
+                    mediaHTML = `
+                        <div class="post-media">
+                            <img src="${post.image}" alt="صورة المنشور" onclick="showMedia(${post.id}, 'image')">
+                            ${post.views > 0 ? `<div class="post-views"><i class="fas fa-eye"></i> ${post.views}</div>` : ''}
+                        </div>
+                    `;
+                } else if (post.video) {
+                    mediaHTML = `
+                        <div class="post-media">
+                            <div class="youtube-style-player">
+                                <video src="${post.video}" controls></video>
+                                ${post.views > 0 ? `<div class="post-views"><i class="fas fa-eye"></i> ${post.views}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                let avatarHTML = '';
+                if (post.avatar) {
+                    avatarHTML = `<img src="${post.avatar}" alt="صورة ${post.user}">`;
+                } else {
+                    avatarHTML = post.user.charAt(0);
+                }
+                
+                // زر الاشتراك (إذا لم يكن المنشور للمستخدم الحالي)
+                let subscribeButton = '';
+                if (post.user !== currentUser.name) {
+                    const isSubscribed = subscriptions.some(sub => {
+                        const user = registeredUsers.find(u => u.name === post.user);
+                        return user && sub === user.email;
+                    });
+                    
+                    subscribeButton = `
+                        <button class="${isSubscribed ? 'unsubscribe-btn' : 'subscribe-btn'}" data-user="${post.user}">
+                            ${isSubscribed ? (currentLanguage === 'ar' ? 'إلغاء المتابعة' : 'Unsubscribe') : (currentLanguage === 'ar' ? 'متابعة' : 'Subscribe')}
+                        </button>
+                    `;
+                }
+                
+                // خيارات المنشور (إذا كان المنشور للمستخدم الحالي)
+                let postOptions = '';
+                if (post.user === currentUser.name) {
+                    postOptions = `
+                        <div class="post-options" onclick="togglePostMenu(${post.id})">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </div>
+                        <div class="post-menu" id="post-menu-${post.id}">
+                            <div class="post-menu-item" onclick="requestEditPost(${post.id})">${currentLanguage === 'ar' ? 'تعديل' : 'Edit'}</div>
+                            <div class="post-menu-item" onclick="requestDeletePost(${post.id})">${currentLanguage === 'ar' ? 'حذف' : 'Delete'}</div>
+                        </div>
+                    `;
+                }
+                
+                postElement.innerHTML = `
+                    ${postOptions}
+                    <div class="post-header">
+                        <div class="post-user-info" onclick="visitUserFromPost('${post.user}')">
+                            <div class="post-avatar">
+                                ${avatarHTML}
+                            </div>
+                            <div>
+                                <div class="post-user">${post.user}</div>
+                                <div class="post-time">${post.time}</div>
+                            </div>
+                        </div>
+                        ${subscribeButton}
+                    </div>
+                    <div class="post-content">
+                        <p>${post.text}</p>
+                        ${mediaHTML}
+                    </div>
+                    <div class="post-actions">
+                        <div class="post-action ${post.liked ? 'liked' : ''}" data-post="${post.id}" data-action="like">
+                            <i class="${post.liked ? 'fas' : 'far'} fa-heart"></i>
+                            <span>${post.likes}</span>
+                        </div>
+                        <div class="post-action" data-post="${post.id}" data-action="comment" onclick="openCommentsModal(${post.id})">
+                            <i class="far fa-comment"></i>
+                            <span>${post.comments ? post.comments.length : 0}</span>
+                        </div>
+                        <div class="post-action development" data-post="${post.id}" data-action="share" onclick="sharePost(${post.id})">
+                            <i class="far fa-share-square"></i>
+                            <span>0</span>
+                        </div>
+                    </div>
+                `;
+                
+                postsContainer.appendChild(postElement);
+            });
+            
+            // إضافة مستمعي الأحداث للتفاعلات
+            document.querySelectorAll('.post-action[data-action="like"]').forEach(action => {
+                action.addEventListener('click', function() {
+                    const postId = parseInt(this.getAttribute('data-post'));
+                    likePost(postId);
+                });
+            });
+            
+            // إضافة مستمعي الأحداث لأزرار المتابعة في المنشورات
+            document.querySelectorAll('.post-header .subscribe-btn, .post-header .unsubscribe-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const userName = this.getAttribute('data-user');
+                    const user = registeredUsers.find(u => u.name === userName);
+                    if (user) {
+                        toggleSubscription(user.email);
+                    }
+                });
+            });
+        }
+        
+        // عرض منشورات الحساب في صفحة الحساب (مربعات صغيرة)
+        function displayProfilePosts() {
+            profilePosts.innerHTML = '';
+            
+            if (userPosts.length === 0) {
+                profileEmpty.style.display = 'block';
+                return;
+            }
+            
+            profileEmpty.style.display = 'none';
+            
+            userPosts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'profile-post';
+                postElement.setAttribute('data-post-id', post.id);
+                
+                // إضافة مستمعي الأحداث للضغط المطول
+                let pressTimer;
+                
+                postElement.addEventListener('mousedown', function() {
+                    pressTimer = setTimeout(() => {
+                        showPostStats(post.id);
+                    }, 800); // 800ms للضغط المطول
+                });
+                
+                postElement.addEventListener('mouseup', function() {
+                    clearTimeout(pressTimer);
+                });
+                
+                postElement.addEventListener('mouseleave', function() {
+                    clearTimeout(pressTimer);
+                });
+                
+                postElement.addEventListener('touchstart', function() {
+                    pressTimer = setTimeout(() => {
+                        showPostStats(post.id);
+                    }, 800);
+                });
+                
+                postElement.addEventListener('touchend', function() {
+                    clearTimeout(pressTimer);
+                });
+                
+                postElement.addEventListener('click', function() {
+                    // عند النقر على منشور في الملف الشخصي، الانتقال إلى الصفحة الرئيسية وعرض المنشور
+                    showPage('home-page');
+                    // تمرير إلى المنشور المحدد
+                    setTimeout(() => {
+                        const postElement = document.querySelector(`[data-post="${post.id}"]`);
+                        if (postElement) {
+                            postElement.scrollIntoView({ behavior: 'smooth' });
+                            // إضافة تأثير تمييز للمنشور
+                            postElement.style.boxShadow = '0 0 0 2px #e53935';
+                            setTimeout(() => {
+                                postElement.style.boxShadow = '';
+                            }, 2000);
+                        }
+                    }, 100);
+                });
+                
+                let contentHTML = '';
+                if (post.image) {
+                    contentHTML = `<img src="${post.image}" alt="صورة المنشور">`;
+                } else if (post.video) {
+                    contentHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #000; color: white;"><i class="fas fa-play" style="font-size: 24px;"></i></div>`;
+                } else {
+                    contentHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #888;"><i class="fas fa-align-left"></i></div>`;
+                }
+                
+                postElement.innerHTML = `
+                    ${contentHTML}
+                    <div class="profile-post-overlay">
+                        <div class="profile-post-stats">
+                            <div class="profile-post-stat">
+                                <i class="fas fa-heart"></i>
+                                <span>${post.likes}</span>
+                            </div>
+                            <div class="profile-post-stat">
+                                <i class="fas fa-comment"></i>
+                                <span>${post.comments ? post.comments.length : 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                profilePosts.appendChild(postElement);
+            });
+        }
+        
+        // زيارة حساب المستخدم من المنشور
+        function visitUserFromPost(userName) {
+            const user = registeredUsers.find(u => u.name === userName);
+            if (user) {
+                visitUserProfile(user.email);
+            }
+        }
+        
+        // عرض إحصائيات المنشور
+        function showPostStats(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            if (post) {
+                statsLikes.textContent = post.likes;
+                statsComments.textContent = post.comments ? post.comments.length : 0;
+                statsViews.textContent = post.views;
+                postStatsPreview.style.display = 'flex';
+            }
+        }
+        
+        // التنقل بين الصفحات
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (!isLoggedIn) return;
+                
+                // إزالة النشاط من جميع الأزرار
+                document.querySelectorAll('.nav-item').forEach(nav => {
+                    nav.classList.remove('active');
+                });
+                
+                // إضافة النشاط للزر المحدد
+                this.classList.add('active');
+                
+                // إخفاء جميع الصفحات
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // إظهار الصفحة المحددة
+                const pageId = this.getAttribute('data-page');
+                showPage(pageId);
+            });
+        });
+        
+        // التنقل من الشريط العلوي
+        document.getElementById('search-btn').addEventListener('click', function() {
+            if (!isLoggedIn) return;
+            showPage('search-page');
+            
+            // تحديث الشريط السفلي
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+        });
+        
+        document.getElementById('notifications-btn').addEventListener('click', function() {
+            if (!isLoggedIn) return;
+            showPage('notifications-page');
+            
+            // تحديث الشريط السفلي
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+        });
+        
+        // وظيفة مساعدة لعرض الصفحات
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // إذا كانت صفحة الإشعارات، قم بتحديثها
+            if (pageId === 'notifications-page') {
+                displayNotifications();
+            }
+        }
+        
+        // تحميل اللغة المحفوظة عند بدء التشغيل
+        window.addEventListener('DOMContentLoaded', function() {
+            loadSavedLanguage();
+            
+            // منع نسخ النص من التطبيق
+            document.addEventListener('copy', function(e) {
+                e.preventDefault();
+                alert(currentLanguage === 'ar' ? 'لا يمكن نسخ النص من التطبيق' : 'Text copying is disabled in the app');
+            });
+            
+            // منع القائمة السياقية (يمين الفأرة)
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>
